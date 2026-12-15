@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sos_red">#D32F2F</color>
+    <color name="sos_dark">#7F0000</color>
+    <color name="white">#FFFFFF</color>
+</resources>

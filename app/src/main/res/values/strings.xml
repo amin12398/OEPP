@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SOS Live</string>
+    <string name="tile_label">SOS Live</string>
+    <string name="widget_label">SOS</string>
+    <string name="widget_description">Un appui lance l\'alerte SOS Live</string>
+    <string name="channel_alert">Alerte en cours</string>
+    <string name="notif_title">SOS Live – alerte en cours</string>
+    <string name="notif_text">Vidéo en cours d\'enregistrement. Ouvrez l\'appli et saisissez votre code pour arrêter.</string>
+</resources>
