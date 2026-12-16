@@ -10,6 +10,10 @@ Application Android de sécurité personnelle. **Un seul appui** :
 L'alerte continue écran éteint et appli fermée. **Seul votre code secret l'arrête.** Vos proches
 reçoivent alors un dernier SMS indiquant que l'alerte est terminée.
 
+> 📱 **Vous utilisez Expo Go ?** Une version simplifiée qui s'y ouvre est dans le dossier
+> [`sos-live-expo/`](sos-live-expo/README.md). Elle ne peut pas envoyer les SMS toute seule,
+> filmer appli fermée, ni faire le direct sur X : ces limites viennent d'Expo Go.
+
 > ⚠️ **Première version (0.1.0), pas encore testée sur un vrai téléphone.** Elle compile et
 > ses tests automatiques passent, mais la caméra, les SMS, le GPS et le direct n'ont pas encore
 > été essayés sur un appareil. **Ne comptez pas dessus en situation réelle** avant d'avoir fait

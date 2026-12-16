@@ -1,0 +1,57 @@
+{
+  "expo": {
+    "name": "SOS Live",
+    "slug": "sos-live",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#D32F2F",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "app.soslive.expo",
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "VIBRATE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "SOS Live filme pendant une alerte.",
+          "microphonePermission": "SOS Live enregistre le son pendant une alerte.",
+          "recordAudioAndroid": true
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "SOS Live envoie votre position à vos proches pendant une alerte."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "savePhotosPermission": "SOS Live enregistre les vidéos d'alerte dans votre galerie.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ],
+      "expo-secure-store"
+    ]
+  }
+}
