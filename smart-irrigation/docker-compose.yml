@@ -1,0 +1,85 @@
+# Full stack: TimescaleDB, Mosquitto, API, worker, dashboard and (optional) simulator.
+#   docker compose up --build                      # platform only
+#   docker compose --profile demo up --build       # + simulated greenhouse
+name: oepp-irrigation
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql+psycopg://oepp:${POSTGRES_PASSWORD:-oepp-dev-password}@db:5432/irrigation
+  MQTT_HOST: mqtt
+  MQTT_PORT: "1883"
+  API_TOKEN: ${API_TOKEN:-}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+  ENGINE_INTERVAL_S: ${ENGINE_INTERVAL_S:-300}
+
+services:
+  db:
+    image: timescale/timescaledb:latest-pg16
+    environment:
+      POSTGRES_DB: irrigation
+      POSTGRES_USER: oepp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-oepp-dev-password}
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oepp -d irrigation"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    ports: ["1883:1883"]
+    volumes:
+      - ./deploy/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mqtt-data:/mosquitto/data
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    environment: *backend-env
+    depends_on:
+      db: { condition: service_healthy }
+      mqtt: { condition: service_started }
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      retries: 10
+    restart: unless-stopped
+
+  worker:
+    build: ./backend
+    command: ["python", "-m", "app.worker"]
+    environment: *backend-env
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    ports: ["8080:80"]
+    depends_on: [api]
+    restart: unless-stopped
+
+  # ---- demo: seed a tomato farm and simulate its ESP32 controllers ----
+  seed:
+    build: ./backend
+    command: ["python", "-m", "app.seed"]
+    environment: *backend-env
+    depends_on:
+      api: { condition: service_healthy }
+    profiles: [demo]
+    restart: "no"
+
+  simulator:
+    build: ./simulator
+    command: ["--api", "http://api:8000", "--mqtt-host", "mqtt", "--backfill-hours", "48", "--interval", "15"]
+    environment:
+      API_TOKEN: ${API_TOKEN:-}
+    depends_on:
+      seed: { condition: service_completed_successfully }
+    profiles: [demo]
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  mqtt-data:

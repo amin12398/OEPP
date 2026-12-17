@@ -1,0 +1,2 @@
+# Only needed for --mqtt-host; HTTP mode uses the standard library.
+paho-mqtt>=2.1
