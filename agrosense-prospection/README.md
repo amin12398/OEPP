@@ -87,6 +87,6 @@ Agri Bianco (exporter that works with Marrakech growers, +212 676 688 886), Taga
 
 ## Limitations
 
-- The business directories (Telecontact, Kerix, Annuaire-gratuit) were blocked from this research environment. Their data was taken from search-engine extracts, so some phone numbers shown on those pages could not be read. They are marked "voir la fiche Telecontact" (see the Telecontact listing).
+- Telecontact and Kerix refuse automated access (403 / Cloudflare), so their data came from search-engine extracts. Where the phone number was not visible in those extracts, the field says "voir la fiche Telecontact" (see the Telecontact listing). **Open those listings in a normal browser to get the numbers** (Maroc Pépinière, Kysma, Nature du Sud, Grup Oleaplant). Annuaire-gratuit could be read directly, which confirmed Olive Land's number.
 - Google Maps and LinkedIn could not be browsed live. Decision-makers come from press articles and directories.
 - Some sources are old (Domaine du Chatelard and Force Sud details from 2009; Pro Natura from 2008–09) and several FreshPlaza articles are undated. These are flagged in the *Points incertains / à vérifier* column (uncertain points / to verify).
