@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..db import as_utc, utcnow
-from ..intelligence.crop import CropParams
+from ..intelligence.crop import CropParams, representative_day
 from ..intelligence.water_balance import ClimateSummary, ZoneInputs
 from ..models import CropProfile, IrrigationEvent, Measurement, Sensor, Zone
 
@@ -112,13 +112,20 @@ def volume_since(session: Session, zone_id: int, since: datetime) -> float:
     return float(total or 0.0)
 
 
+def effective_dap(zone: Zone, today) -> int | None:
+    """Days after planting used for Kc and roots: the calendar, or the stage set by hand."""
+    if zone.stage_override and zone.crop_profile is not None:
+        return representative_day(crop_params(zone.crop_profile), zone.stage_override)
+    return (today - zone.planting_date).days if zone.planting_date else None
+
+
 def build_inputs(session: Session, zone: Zone, now: datetime | None = None) -> ZoneInputs:
     if zone.crop_profile is None:
         raise ValueError(f"Zone {zone.id} has no crop profile")
     now = now or utcnow()
     gh = zone.greenhouse
     farm = gh.farm
-    dap = (now.date() - zone.planting_date).days if zone.planting_date else 0
+    dap = effective_dap(zone, now.date()) or 0
 
     last = last_completed_irrigation(session, zone.id)
     hours_since = None
@@ -155,4 +162,11 @@ def build_inputs(session: Session, zone: Zone, now: datetime | None = None) -> Z
         last_irrigation_volume_l=last_volume,
         trigger_depletion_pct=zone.trigger_depletion_pct,
         max_pulse_min=zone.max_pulse_min,
+        outdoor_et0_mm=_outdoor_et0(session, farm.id, now),
     )
+
+
+def _outdoor_et0(session: Session, farm_id: int, now: datetime) -> float | None:
+    from . import weather  # local import: weather imports models only, but keep zone_state light
+
+    return weather.outdoor_et0(session, farm_id, now.date())

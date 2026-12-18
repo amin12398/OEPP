@@ -28,6 +28,8 @@ class Settings:
     )
     # Interval of the worker loop that computes recommendations and runs auto mode.
     engine_interval_s: int = int(os.getenv("ENGINE_INTERVAL_S", "300"))
+    # Outside weather (ET0 fallback and 3-day forecast): open-meteo | none
+    weather_provider: str = os.getenv("WEATHER_PROVIDER", "open-meteo")
     # Public URL of the dashboard, used in links inside SMS / WhatsApp messages.
     public_url: str = os.getenv("PUBLIC_URL", "http://localhost:8090")
 
@@ -42,6 +44,10 @@ class Settings:
     whatsapp_phone_number_id: str = os.getenv("WHATSAPP_PHONE_NUMBER_ID", "")
     # At most this many messages per user and hour (alerts storms must not flood a phone).
     notify_max_per_hour: int = int(os.getenv("NOTIFY_MAX_PER_HOUR", "6"))
+
+    @property
+    def weather_enabled(self) -> bool:
+        return self.weather_provider not in ("", "none")
 
 
 settings = Settings()

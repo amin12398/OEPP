@@ -146,9 +146,61 @@ detected during an irrigation, the valve is closed automatically. This happens i
 | `no_moisture_response` | soil moisture did not respond to an irrigation |
 | `sensor_stuck` / `sensor_offline` | identical readings for 2 h / no reading for 30 min |
 
+| `air_temperature_high` / `_low` | 3 readings in a row outside the greenhouse's air-temperature band |
+| `soil_moisture_low` (critical) | zone moisture (mean of its probes) 3 readings in a row below the stress threshold FC − p·(FC − WP) |
+| `soil_moisture_high` | zone moisture 3 readings in a row more than 1 point above field capacity |
+
 Readings outside physical ranges, readings timestamped in the future, and duplicate readings
-are rejected at ingestion. Alerts are deduplicated per zone and type. Hydraulic and sensor
-alerts resolve themselves once the condition has been gone for 10 minutes.
+are rejected at ingestion; rejections are counted per sensor (see *Farm operations*). Alerts
+are deduplicated per zone and type. Hydraulic and sensor alerts resolve themselves once the
+condition has been gone for 10 minutes; band alerts as soon as the readings are back.
+
+The air-temperature band is **empty by default**: no temperature alert is raised until the
+farm's agronomist sets it for the crop and variety (the demo greenhouse has 10–35 °C as an
+example). The soil-moisture thresholds come from the zone's own field capacity, wilting point
+and the crop profile's depletion fraction; no other agronomic threshold is built in.
+
+## Farm operations
+
+- **Farm, greenhouse, zone and sensor dashboards**: the overview has one status line per
+  farm (water source, controllers online, emergency stop); `/greenhouses/{id}` shows the
+  climate against its band, every zone, and the state of each sensor.
+- **Crop cycles**: a zone has one open cycle at a time (crop, variety, transplanting date,
+  plant count); closing it records the yield. Opening a cycle sets the zone's crop and
+  planting date. The **growth stage** can be set by hand when the crop is ahead or behind
+  the calendar; it then sets Kc and root depth.
+- **Devices**: controllers are registered on first contact and send a heartbeat
+  (`oepp/{device_id}/status` or `POST /api/devices/{device_id}/status`: firmware, Wi-Fi
+  signal, supply voltage, uptime, buffered readings). A controller is offline after 30 min of
+  silence, or at once on an MQTT last-will `{"online": false}`.
+- **Calibration**: offset, gain + offset, or two reference points (e.g. dry and wet soil
+  samples measured in the lab). It applies to readings received afterwards; the raw value is
+  kept next to the corrected one.
+- **Data quality**: per sensor, readings received vs. expected (from the controller's
+  sampling period), largest gap and refused readings.
+- **Emergency stop** (manager): closes every valve of the farm, cancels queued commands,
+  cancels requested irrigations and pauses automatic mode and schedules until someone
+  resumes. Every member with a phone gets an SMS/WhatsApp message.
+- **Recommendation feedback**: a rejection carries a reason (soil still wet, already
+  irrigated, sensor doubt…) and an optional comment; an approval with a changed duration is
+  counted as adjusted. The history shows acceptance and reasons per zone and farm. Feedback is
+  reviewed with the agronomist; it does not retrain anything.
+- **Analytics**: water per zone and day, per m² and per plant, irrigation frequency and
+  duration, 14-day trend, with the share of the volume measured by flow meters (the rest is
+  calculated from emitters × flow × time).
+- **Weather and forecast**: the worker fetches, every hour, the last 7 days and the next 3
+  from Open-Meteo for each farm's coordinates (FAO-56 ET0, temperatures, radiation, rain).
+  These are model values, not measurements: they are used **only** when a greenhouse has no
+  air-temperature data (indoor ET0 = outside ET0 × `et_factor`, confidence "medium"), and for
+  the 3-day projection of each zone's water need. `WEATHER_PROVIDER=none` turns it off.
+- **Audit log** (owner): who changed which setting, approved, started or stopped which
+  irrigation, calibrated which sensor, and from which address.
+- **SaaS**: customer organizations, pricing plans (zone and farm limits, price per zone and
+  season) and subscriptions, managed by platform admins; owners see their plan and usage.
+  Creating a zone beyond the active plan's limit is refused (HTTP 402). Farms without an
+  organization or subscription are not limited.
+- **Notifications**: optionally an SMS/WhatsApp when an irrigation finishes (volume and
+  duration).
 
 ## Accounts and access
 
@@ -238,12 +290,15 @@ oepp/{device_id}/actuator/{valve_key}/state    {"state": "open|closed", "event_i
 oepp/{device_id}/actuator/{valve_key}/cmd      {"action": "open", "duration_s": 900, "event_id": 42, "command_id": 7}
 ```
 
-Units: soil moisture in % volumetric, temperatures in °C, humidity in %, EC in dS/m, flow
+oepp/{device_id}/status                        {"fw": "1.2.0", "rssi": -67, "supply_v": 12.3, "uptime_s": 86400, "buffered": 0}
+
+Units: soil moisture in % volumetric, temperatures in °C, humidity in %, EC in dS/m, pH, flow
 in L/min, pressure in bar. HTTP equivalents, for gateways without MQTT:
 
 - `POST /api/ingest`
 - `POST /api/actuators/{key}/state`
 - `GET /api/devices/{device_id}/commands`
+- `POST /api/devices/{device_id}/status`
 
 ## Main API
 
@@ -265,6 +320,18 @@ in L/min, pressure in bar. HTTP equivalents, for gateways without MQTT:
 | `GET/POST/DELETE /api/farms/{id}/device-keys` | device keys (manager) |
 | `GET/POST /api/users`, `PATCH /api/users/{id}` | user administration (platform admin) |
 | `GET /api/exports/irrigation.csv` · `/water.csv` | CSV exports |
+| `GET /api/greenhouses/{id}/summary` | greenhouse dashboard: climate, band, zones, sensors |
+| `GET/POST /api/zones/{id}/cycles` · `POST /api/cycles/{id}/close` | crop cycles |
+| `GET /api/zones/{id}/forecast` | next 3 days of water need (estimate) |
+| `GET /api/zones/{id}/recommendation-history` · `/api/farms/{id}/recommendation-history` | decisions and feedback |
+| `GET /api/farms/{id}/analytics?days=` | zone comparison, per m² / per plant, frequency, trends |
+| `GET /api/farms/{id}/weather` · `POST …/weather/refresh` | outside weather (observed and forecast) |
+| `GET /api/farms/{id}/devices` · `POST/PATCH/DELETE /api/devices` | controller registry and health |
+| `GET/POST /api/sensors/{id}/calibrations` | sensor calibration |
+| `GET /api/farms/{id}/data-quality?hours=` | completeness, gaps, refused readings |
+| `POST /api/farms/{id}/emergency-stop` · `/resume` | emergency stop (manager) |
+| `GET /api/farms/{id}/audit` | audit log (owner) |
+| `GET/POST /api/plans`, `/api/organizations`, `…/subscriptions`, `…/usage` | SaaS administration |
 
 Every endpoint needs a caller (see *Accounts and access*), except `/api/health` and
 `/api/auth/login`.
@@ -274,21 +341,26 @@ Every endpoint needs a caller (see *Accounts and access*), except `/api/health` 
 On PostgreSQL with the TimescaleDB extension, `measurements` becomes a hypertable on
 start-up. Chunks older than 7 days are compressed, and raw readings are kept for 2 years.
 Without TimescaleDB, plain PostgreSQL works, and SQLite is used for development and tests.
-Tables are created on start-up; add Alembic migrations before the first production schema
-change.
+Tables are created on start-up, and columns added by a new release are added to existing
+tables (`ALTER TABLE … ADD COLUMN`, checked on PostgreSQL 16 from the previous release's
+schema). This does not change existing columns or add foreign keys to old tables: move to
+Alembic migrations before the first production schema change that needs more.
 
 ## What is verified and what is not
 
 - Verified here:
-  - the 60 backend tests pass on SQLite (accounts, roles and farm isolation, device keys,
-    translations, notifications and exports included); the first 38 also ran on
-    PostgreSQL 16 before this release;
+  - the 73 backend tests pass on SQLite and on PostgreSQL 16 (accounts, roles and farm
+    isolation, device keys, translations, notifications, exports, crop cycles, heartbeats,
+    calibration, data quality, emergency stop, feedback, plan limits, weather fallback and
+    forecast, band alerts included); an existing database of the previous release was
+    upgraded in place;
   - the full loop has been run end to end: simulator → MQTT → worker → database → engine →
     approval → valve command over MQTT → simulated valve → measured volume;
   - the leak detector fires on simulated data;
   - the dashboard builds and has been checked in a browser in French and Arabic (sign-in,
-    overview, zone page and settings, settings tabs, mobile width); the simulator ran with a
-    device key; test SMS and WhatsApp messages went through the outbox to the console
+    overview, zone page and settings, settings tabs, mobile width; greenhouse, devices and
+    water pages, emergency stop and resume); the simulator ran with a device key and sent
+    heartbeats; test SMS and WhatsApp messages went through the outbox to the console
     provider.
 - **Not verified:**
   - the TimescaleDB hypertable/compression step (the extension was not available in the
@@ -297,7 +369,9 @@ change.
   - the ESP32 firmware on real hardware (it compiles for ESP32 with Arduino core 2.0.9);
   - real sending through Twilio or WhatsApp Cloud (no accounts were available here);
   - the Arabic and French wording, which should be reviewed by native speakers and by farmers;
-  - the agronomic defaults against field data.
+  - the agronomic defaults against field data;
+  - the Open-Meteo fetch from a real deployment (the test environment had no access to it;
+    the parser and the fallback were tested with sample data).
 
 ## Next steps
 
@@ -306,7 +380,7 @@ change.
    `manual` mode before enabling `approval`.
 2. Production hardening: TLS and per-device credentials on the broker, Alembic migrations,
    WhatsApp message templates, password reset by SMS, backups.
-3. Fertigation (EC/pH of the nutrient solution), drainage measurement to close the water
-   balance, and weather forecasts to anticipate demand.
+3. Fertigation (EC/pH of the nutrient solution, the pH metric is ready), drainage
+   measurement to close the water balance, online payment of subscriptions.
 4. Learned models on top of the rules: per-zone ET calibration from sensor response, anomaly
    detection from flow/pressure signatures, and yield prediction (long-term vision).

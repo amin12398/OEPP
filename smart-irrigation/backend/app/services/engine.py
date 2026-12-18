@@ -21,6 +21,10 @@ SCHEDULE_WINDOW_MIN = 15
 def run_auto_mode(session: Session, zone: Zone, rec) -> None:
     if zone.automation_mode != "auto" or not rec.should_irrigate:
         return
+    if zone.greenhouse.farm.paused_at is not None:  # emergency stop: nothing starts on its own
+        return
+    if rec.confidence != "high":  # automatic mode acts only on measured soil moisture and climate
+        return
     if zone_state.active_irrigation(session, zone.id):
         return
     try:
@@ -47,6 +51,8 @@ def run_schedules(session: Session, now: datetime | None = None) -> list[int]:
     started: list[int] = []
     for sched in session.scalars(select(Schedule).where(Schedule.enabled.is_(True))):
         zone = session.get(Zone, sched.zone_id)
+        if zone.greenhouse.farm.paused_at is not None:
+            continue
         tz = ZoneInfo(zone.greenhouse.farm.timezone or "UTC")
         local = now.astimezone(tz)
         if str(local.weekday()) not in sched.weekdays.split(",") or sched.last_run_on == local.date():
@@ -95,8 +101,10 @@ def run_cycle(session: Session) -> dict:
         monitoring.check_zone_hydraulics(session, zone)
         monitoring.check_consumption(session, zone)
         monitoring.check_irrigation_responses(session, zone)
+        monitoring.check_soil_moisture(session, zone)
     for gh in session.scalars(select(Greenhouse)):
         monitoring.check_sensors(session, gh.id)
+        monitoring.check_climate(session, gh)
         stats["alerts_checked"] += 1
     stats["schedules_started"] = len(run_schedules(session))
     return stats

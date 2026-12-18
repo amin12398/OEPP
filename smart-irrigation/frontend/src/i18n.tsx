@@ -2,6 +2,7 @@
 // The dictionaries are typed against the English one: a missing key is a compile error.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { setFormatLocale } from "./format";
+import { arOps, enOps, frOps } from "./i18n-ops";
 
 export type Lang = "fr" | "ar" | "en";
 export const LANGS: { code: Lang; label: string }[] = [
@@ -14,7 +15,7 @@ const en = {
   // shell
   "app.name": "OEPP Irrigation",
   "app.tagline": "Smart irrigation platform",
-  "app.footer": "FAO-56 water balance · v0.2",
+  "app.footer": "FAO-56 water balance · v0.3",
   "nav.overview": "Overview",
   "nav.alerts": "Alerts",
   "nav.water": "Water use",
@@ -335,6 +336,7 @@ const en = {
   "set.status.sent": "sent",
   "set.status.failed": "failed",
   "set.status.skipped": "skipped (limit)",
+  ...enOps,
 };
 
 export type Key = keyof typeof en;
@@ -343,7 +345,7 @@ type Dict = Record<Key, string>;
 const fr: Dict = {
   "app.name": "OEPP Irrigation",
   "app.tagline": "Plateforme d’irrigation intelligente",
-  "app.footer": "Bilan hydrique FAO-56 · v0.2",
+  "app.footer": "Bilan hydrique FAO-56 · v0.3",
   "nav.overview": "Vue d’ensemble",
   "nav.alerts": "Alertes",
   "nav.water": "Consommation d’eau",
@@ -654,12 +656,13 @@ const fr: Dict = {
   "set.status.sent": "envoyé",
   "set.status.failed": "échec",
   "set.status.skipped": "non envoyé (limite)",
+  ...frOps,
 };
 
 const ar: Dict = {
   "app.name": "OEPP للري",
   "app.tagline": "منصة الري الذكي",
-  "app.footer": "الموازنة المائية FAO-56 · الإصدار 0.2",
+  "app.footer": "الموازنة المائية FAO-56 · الإصدار 0.3",
   "nav.overview": "نظرة عامة",
   "nav.alerts": "التنبيهات",
   "nav.water": "استهلاك الماء",
@@ -970,6 +973,7 @@ const ar: Dict = {
   "set.status.sent": "أُرسلت",
   "set.status.failed": "فشل",
   "set.status.skipped": "لم تُرسل (الحد)",
+  ...arOps,
 };
 
 const DICTS: Record<Lang, Dict> = { en, fr, ar };

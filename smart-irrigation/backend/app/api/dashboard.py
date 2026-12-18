@@ -13,14 +13,14 @@ from sqlalchemy.orm import Session, selectinload
 from .. import schemas
 from ..db import as_utc, utcnow
 from ..intelligence.crop import growth_stage
-from ..models import Actuator, Alert, Farm, Greenhouse, IrrigationEvent, Recommendation, Sensor, Zone
-from ..services import recommendations, zone_state
+from ..models import Actuator, Alert, Device, Farm, Greenhouse, IrrigationEvent, Recommendation, Sensor, Zone
+from ..services import devices, recommendations, zone_state
 from .deps import Principal, SessionDep, UserAuth, readable, writable, zone_ids_for
 from .presenters import alert_out, recommendation_out
 
 router = APIRouter(prefix="/api")
 
-ZONE_METRICS = ("soil_moisture", "soil_temperature", "ec", "water_flow", "water_pressure")
+ZONE_METRICS = ("soil_moisture", "soil_temperature", "ec", "ph", "water_flow", "water_pressure")
 GREENHOUSE_METRICS = ("air_temperature", "air_humidity")
 
 
@@ -64,7 +64,7 @@ def _greenhouse_latest(session: Session, gh: Greenhouse) -> dict:
 
 def zone_card(session: Session, zone: Zone, open_alerts: dict[int, int]) -> dict:
     today = utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
-    dap = (utcnow().date() - zone.planting_date).days if zone.planting_date else None
+    dap = zone_state.effective_dap(zone, utcnow().date())
     profile = zone.crop_profile
     stage = None
     if profile and dap is not None:
@@ -120,11 +120,16 @@ def overview(p: Principal = UserAuth, session: Session = SessionDep):
             "name": farm.name,
             "region": farm.region,
             "role": "owner" if p.is_admin else p.roles.get(farm.id, "viewer"),
+            "water_source": farm.water_source,
+            "paused_at": as_utc(farm.paused_at) if farm.paused_at else None,
+            "paused_by": farm.paused_by,
+            "devices": _device_counts(session, farm.id),
             "greenhouses": [
                 {
                     "id": gh.id,
                     "name": gh.name,
                     "area_m2": gh.area_m2,
+                    "air_temp_band": _band(gh),
                     "latest": _greenhouse_latest(session, gh),
                     "zones": [zone_card(session, z, open_alerts) for z in sorted(gh.zones, key=lambda z: z.id)],
                 }
@@ -139,6 +144,58 @@ def overview(p: Principal = UserAuth, session: Session = SessionDep):
             .where(Alert.resolved_at.is_(None), Alert.severity == "critical")
         ),
         "farms": result,
+    }
+
+
+def _band(gh: Greenhouse) -> dict | None:
+    if gh.air_temp_min_c is None and gh.air_temp_max_c is None:
+        return None
+    return {"min_c": gh.air_temp_min_c, "max_c": gh.air_temp_max_c}
+
+
+def _device_counts(session: Session, farm_id: int) -> dict:
+    devs = session.scalars(select(Device).where(Device.farm_id == farm_id)).all()
+    online = sum(1 for d in devs if devices.is_online(d.last_seen_at))
+    return {"total": len(devs), "online": online, "offline": len(devs) - online}
+
+
+@router.get("/greenhouses/{gh_id}/summary")
+def greenhouse_summary(gh_id: int, p: Principal = UserAuth, session: Session = SessionDep):
+    """Greenhouse dashboard: climate against its band, every zone, and the state of each sensor."""
+    gh = readable(session, p, Greenhouse, gh_id)
+    open_alerts = dict(session.execute(
+        select(Alert.zone_id, func.count()).where(Alert.resolved_at.is_(None), Alert.greenhouse_id == gh.id)
+        .group_by(Alert.zone_id)
+    ).all())
+    now = utcnow()
+    sensors = session.scalars(select(Sensor).where(Sensor.greenhouse_id == gh.id).order_by(Sensor.key)).all()
+    zone_names = {z.id: z.name for z in gh.zones}
+    farm = gh.farm
+    return {
+        "id": gh.id,
+        "name": gh.name,
+        "farm": {"id": farm.id, "name": farm.name, "paused_at": as_utc(farm.paused_at) if farm.paused_at else None},
+        "role": "owner" if p.is_admin else p.roles.get(farm.id, "viewer"),
+        "area_m2": gh.area_m2,
+        "cover_type": gh.cover_type,
+        "et_factor": gh.et_factor,
+        "water_ec_ds_m": gh.water_ec_ds_m,
+        "air_temp_band": _band(gh),
+        "latest": _greenhouse_latest(session, gh),
+        "open_alerts": sum(open_alerts.values()),
+        "zones": [zone_card(session, z, open_alerts) for z in sorted(gh.zones, key=lambda z: z.id)],
+        "sensors": [
+            {
+                "id": s.id, "key": s.key, "metric": s.metric, "unit": s.unit, "zone_id": s.zone_id,
+                "zone": zone_names.get(s.zone_id), "device_id": s.device_id, "depth_cm": s.depth_cm,
+                "position": s.position, "active": s.active, "last_value": s.last_value,
+                "last_seen_at": as_utc(s.last_seen_at) if s.last_seen_at else None,
+                "stale": s.last_seen_at is None
+                or as_utc(s.last_seen_at) < now - timedelta(minutes=devices.OFFLINE_AFTER_MIN),
+                "calibrated": s.cal_gain is not None or s.cal_offset is not None,
+            }
+            for s in sensors
+        ],
     }
 
 

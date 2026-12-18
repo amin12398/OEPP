@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import schemas
 from ..db import utcnow
+from ..i18n import translate
 from ..models import CropProfile, Farm, FarmMember, Greenhouse, Plant, Zone
+from ..services import audit, billing
 from .deps import (
-    AdminAuth, Principal, SessionDep, UserAuth, ensure_role, greenhouse_ids_for, readable, writable,
+    AdminAuth, Principal, SessionDep, UserAuth, client_ip, ensure_role, greenhouse_ids_for, readable, writable,
 )
 
 router = APIRouter(prefix="/api")
@@ -45,10 +47,13 @@ def get_farm(farm_id: int, p: Principal = UserAuth, session: Session = SessionDe
 
 
 @router.patch("/farms/{farm_id}", response_model=schemas.FarmOut)
-def update_farm(farm_id: int, body: schemas.FarmUpdate, p: Principal = UserAuth, session: Session = SessionDep):
+def update_farm(farm_id: int, body: schemas.FarmUpdate, request: Request, p: Principal = UserAuth,
+                session: Session = SessionDep):
     farm = writable(session, p, Farm, farm_id, role="owner")
-    for k, v in body.model_dump(exclude_unset=True).items():
+    changes = body.model_dump(exclude_unset=True)
+    for k, v in changes.items():
         setattr(farm, k, v)
+    audit.record(session, p, "farm.update", farm_id=farm.id, obj=farm, details=changes, ip=client_ip(request))
     session.commit()
     return farm
 
@@ -76,18 +81,27 @@ def list_greenhouses(farm_id: int | None = None, p: Principal = UserAuth, sessio
 @router.post("/greenhouses", response_model=schemas.GreenhouseOut, status_code=201)
 def create_greenhouse(body: schemas.GreenhouseIn, p: Principal = UserAuth, session: Session = SessionDep):
     writable(session, p, Farm, body.farm_id)
+    _check_band(body.air_temp_min_c, body.air_temp_max_c)
     gh = Greenhouse(**body.model_dump())
     session.add(gh)
     session.commit()
     return gh
 
 
+def _check_band(t_min: float | None, t_max: float | None) -> None:
+    if t_min is not None and t_max is not None and t_min >= t_max:
+        raise HTTPException(422, "air_temp_min_c must be below air_temp_max_c")
+
+
 @router.patch("/greenhouses/{gh_id}", response_model=schemas.GreenhouseOut)
-def update_greenhouse(gh_id: int, body: schemas.GreenhouseUpdate, p: Principal = UserAuth,
+def update_greenhouse(gh_id: int, body: schemas.GreenhouseUpdate, request: Request, p: Principal = UserAuth,
                       session: Session = SessionDep):
     gh = writable(session, p, Greenhouse, gh_id)
-    for k, v in body.model_dump(exclude_unset=True).items():
+    changes = body.model_dump(exclude_unset=True)
+    for k, v in changes.items():
         setattr(gh, k, v)
+    _check_band(gh.air_temp_min_c, gh.air_temp_max_c)
+    audit.record(session, p, "greenhouse.update", farm_id=gh.farm_id, obj=gh, details=changes, ip=client_ip(request))
     session.commit()
     return gh
 
@@ -134,18 +148,26 @@ def get_zone(zone_id: int, p: Principal = UserAuth, session: Session = SessionDe
 
 
 @router.post("/zones", response_model=schemas.ZoneOut, status_code=201)
-def create_zone(body: schemas.ZoneIn, p: Principal = UserAuth, session: Session = SessionDep):
-    writable(session, p, Greenhouse, body.greenhouse_id)
+def create_zone(body: schemas.ZoneIn, request: Request, p: Principal = UserAuth, session: Session = SessionDep):
+    gh = writable(session, p, Greenhouse, body.greenhouse_id)
     if body.crop_profile_id is not None and session.get(CropProfile, body.crop_profile_id) is None:
         raise HTTPException(404, f"CropProfile {body.crop_profile_id} not found")
+    over = billing.zone_limit(session, gh.farm)
+    if over is not None:
+        plan, limit, used = over
+        raise HTTPException(402, translate("plan_limit", {"plan": plan, "limit": limit, "used": used}, p.language))
     zone = Zone(**body.model_dump())
     session.add(zone)
+    session.flush()
+    audit.record(session, p, "zone.create", farm_id=gh.farm_id, obj=zone, details={"name": zone.name},
+                 ip=client_ip(request))
     session.commit()
     return zone
 
 
 @router.patch("/zones/{zone_id}", response_model=schemas.ZoneOut)
-def update_zone(zone_id: int, body: schemas.ZoneUpdate, p: Principal = UserAuth, session: Session = SessionDep):
+def update_zone(zone_id: int, body: schemas.ZoneUpdate, request: Request, p: Principal = UserAuth,
+                session: Session = SessionDep):
     zone = writable(session, p, Zone, zone_id)
     changes = body.model_dump(exclude_unset=True)
     if changes.get("crop_profile_id") is not None and session.get(CropProfile, changes["crop_profile_id"]) is None:
@@ -158,6 +180,8 @@ def update_zone(zone_id: int, body: schemas.ZoneUpdate, p: Principal = UserAuth,
     if zone.pressure_min_bar >= zone.pressure_max_bar:
         session.rollback()
         raise HTTPException(422, "pressure_min_bar must be below pressure_max_bar")
+    audit.record(session, p, "zone.update", farm_id=zone.greenhouse.farm_id, obj=zone, details=changes,
+                 ip=client_ip(request))
     session.commit()
     return zone
 

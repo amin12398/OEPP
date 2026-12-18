@@ -24,7 +24,8 @@ from .intelligence.crop import DEFAULT_CROPS
 from .intelligence.validation import unit_for
 from .db import utcnow
 from .models import (
-    Actuator, CropProfile, DeviceKey, Farm, FarmMember, Greenhouse, Plant, Schedule, Sensor, User, Zone,
+    Actuator, CropCycle, CropProfile, Device, DeviceKey, Farm, FarmMember, Greenhouse, Organization, Plan, Plant,
+    Schedule, Sensor, Subscription, User, Zone,
 )
 from .security import DEVICE_KEY_PREFIX, device_key_hash, hash_password
 
@@ -83,16 +84,36 @@ def seed_accounts(session: Session, farm: Farm) -> dict[str, str]:
     return generated
 
 
+def seed_plans(session: Session) -> Plan:
+    """A pilot plan, so subscriptions can be recorded; prices and limits are set by the platform team."""
+    plan = session.scalars(select(Plan).where(Plan.code == "pilot")).first()
+    if plan is None:
+        plan = Plan(code="pilot", name="Pilote", max_zones=10, max_farms=1, price_mad_per_zone_season=None,
+                    features=["monitoring", "recommendations", "alerts", "sms"], active=True)
+        session.add(plan)
+        session.flush()
+    return plan
+
+
 def seed_demo(session: Session) -> Farm | None:
     profiles = seed_crop_profiles(session)
+    plan = seed_plans(session)
     if session.scalars(select(Farm)).first():
         return None
-    farm = Farm(name="Domaine Chtouka (démo)", region="Souss-Massa", latitude=30.07, longitude=-9.58)
+    org = Organization(name="Client démo", status="active", created_at=utcnow())
+    session.add(org)
+    session.flush()
+    session.add(Subscription(organization_id=org.id, plan_id=plan.id, starts_on=date(2026, 9, 1),
+                             ends_on=date(2027, 6, 30), zones_billed=3, status="trial",
+                             notes="Demo subscription", created_at=utcnow()))
+    farm = Farm(name="Domaine Chtouka (démo)", region="Souss-Massa", latitude=30.07, longitude=-9.58,
+                organization_id=org.id, water_source="well")
     session.add(farm)
     session.flush()
+    # The air-temperature band is an EXAMPLE for the demo: set the real one with the farm's agronomist.
     gh = Greenhouse(
         farm_id=farm.id, name="Serre A", area_m2=3000, cover_type="polyethylene (canary type)",
-        et_factor=0.7, water_ec_ds_m=1.2,
+        et_factor=0.7, water_ec_ds_m=1.2, air_temp_min_c=10.0, air_temp_max_c=35.0,
     )
     session.add(gh)
     session.flush()
@@ -102,6 +123,8 @@ def seed_demo(session: Session) -> Farm | None:
         Sensor(key="gh1-air-rh", device_id="esp32-gh1-climate", greenhouse_id=gh.id,
                metric="air_humidity", unit=unit_for("air_humidity")),
     ])
+    session.add(Device(device_id="esp32-gh1-climate", farm_id=farm.id, name="Climat serre A", kind="controller",
+                       sample_period_s=15, created_at=utcnow()))
     for i, (name, planted, mode) in enumerate(DEMO_ZONES, start=1):
         plants = 2200  # ~2.2 plants/m² on 1000 m²
         zone = Zone(
@@ -113,7 +136,11 @@ def seed_demo(session: Session) -> Farm | None:
         )
         session.add(zone)
         session.flush()
+        session.add(CropCycle(zone_id=zone.id, crop_profile_id=profiles["tomato"].id, variety="demo",
+                              planted_on=planted, plant_count=plants, created_at=utcnow()))
         dev = f"esp32-gh1-z{i}"
+        session.add(Device(device_id=dev, farm_id=farm.id, name=f"Contrôleur {name}", kind="controller",
+                           sample_period_s=15, created_at=utcnow()))
         for key, metric, depth in [
             (f"gh1-z{i}-moist-a", "soil_moisture", 15),
             (f"gh1-z{i}-moist-b", "soil_moisture", 30),

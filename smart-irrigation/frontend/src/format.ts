@@ -62,6 +62,7 @@ export const METRIC_META: Record<string, { unit: string; digits: number }> = {
   air_temperature: { unit: "°C", digits: 1 },
   air_humidity: { unit: "%", digits: 0 },
   ec: { unit: " dS/m", digits: 2 },
+  ph: { unit: "", digits: 2 },
   water_flow: { unit: " L/min", digits: 1 },
   water_pressure: { unit: " bar", digits: 2 },
 };

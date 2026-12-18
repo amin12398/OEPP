@@ -6,6 +6,7 @@ export type Metric =
   | "air_temperature"
   | "air_humidity"
   | "ec"
+  | "ph"
   | "water_flow"
   | "water_pressure";
 
@@ -69,10 +70,15 @@ export interface Overview {
     name: string;
     region: string | null;
     role: Role;
+    water_source: string | null;
+    paused_at: string | null;
+    paused_by: string | null;
+    devices: { total: number; online: number; offline: number };
     greenhouses: {
       id: number;
       name: string;
       area_m2: number;
+      air_temp_band: { min_c: number | null; max_c: number | null } | null;
       latest: { air_temperature: number | null; air_humidity: number | null };
       zones: ZoneCard[];
     }[];
@@ -95,6 +101,9 @@ export interface RecommendationDetail {
   status: string;
   decided_at: string | null;
   decided_by: string | null;
+  rejection_reason: string | null;
+  feedback: string | null;
+  approved_duration_min: number | null;
   details: {
     stage: string;
     kc: number;
@@ -141,7 +150,10 @@ export interface Zone {
   emitter_flow_lph: number;
   application_efficiency: number;
   max_daily_volume_l: number | null;
+  stage_override: Stage | null;
 }
+
+export type Stage = "initial" | "development" | "mid_season" | "late_season";
 
 export interface Point {
   t: string;
@@ -204,6 +216,7 @@ export interface Me {
   notify_channels: ("sms" | "whatsapp")[];
   notify_min_severity: "info" | "warning" | "critical";
   notify_approvals: boolean;
+  notify_irrigation_done: boolean;
   created_at: string;
   last_login_at: string | null;
   farms: { id: number; name: string; role: Role }[];
@@ -314,7 +327,7 @@ export async function download(path: string, filename: string) {
 export const api = {
   login: (email: string, password: string) => request<{ token: string; user: Me }>("POST", "/api/auth/login", { email, password }),
   me: () => request<Me>("GET", "/api/auth/me"),
-  updateMe: (body: Partial<Pick<Me, "name" | "language" | "phone" | "notify_channels" | "notify_min_severity" | "notify_approvals">>) =>
+  updateMe: (body: Partial<Pick<Me, "name" | "language" | "phone" | "notify_channels" | "notify_min_severity" | "notify_approvals" | "notify_irrigation_done">>) =>
     request<Me>("PATCH", "/api/auth/me", body),
   changePassword: (current_password: string, new_password: string) =>
     request<{ token: string; user: Me }>("POST", "/api/auth/password", { current_password, new_password }),
@@ -345,7 +358,8 @@ export const api = {
     request<RecommendationDetail>("POST", `/api/zones/${zoneId}/recommendations`),
   approve: (recId: number, duration_min?: number) =>
     request<IrrigationEvent>("POST", `/api/recommendations/${recId}/approve`, { duration_min }),
-  reject: (recId: number) => request("POST", `/api/recommendations/${recId}/reject`, {}),
+  reject: (recId: number, reason?: RejectionReason, feedback?: string) =>
+    request("POST", `/api/recommendations/${recId}/reject`, { reason, feedback: feedback || undefined }),
   irrigate: (zoneId: number, duration_min: number) =>
     request<IrrigationEvent>("POST", `/api/zones/${zoneId}/irrigate`, { duration_min }),
   stop: (zoneId: number) => request("POST", `/api/zones/${zoneId}/stop`),
@@ -359,4 +373,290 @@ export const api = {
   acknowledge: (id: number) => request<Alert>("POST", `/api/alerts/${id}/acknowledge`),
   resolve: (id: number) => request<Alert>("POST", `/api/alerts/${id}/resolve`),
   water: (days: number) => request<WaterAnalytics>("GET", `/api/analytics/water?days=${days}`),
+  // farm operations
+  farm: (id: number) => request<Farm>("GET", `/api/farms/${id}`),
+  emergencyStop: (farmId: number) =>
+    request<{ valves_closed: number; commands_cancelled: number }>("POST", `/api/farms/${farmId}/emergency-stop`),
+  resume: (farmId: number) => request("POST", `/api/farms/${farmId}/resume`),
+  greenhouseSummary: (id: number) => request<GreenhouseSummary>("GET", `/api/greenhouses/${id}/summary`),
+  updateGreenhouse: (id: number, body: { air_temp_min_c?: number | null; air_temp_max_c?: number | null }) =>
+    request("PATCH", `/api/greenhouses/${id}`, body),
+  cycles: (zoneId: number) => request<CropCycle[]>("GET", `/api/zones/${zoneId}/cycles`),
+  openCycle: (zoneId: number, body: { crop_profile_id: number; planted_on: string; plant_count?: number; variety?: string }) =>
+    request<CropCycle>("POST", `/api/zones/${zoneId}/cycles`, body),
+  closeCycle: (id: number, body: { ended_on: string; yield_kg?: number | null }) =>
+    request<CropCycle>("POST", `/api/cycles/${id}/close`, body),
+  forecast: (zoneId: number) => request<Forecast>("GET", `/api/zones/${zoneId}/forecast`),
+  recHistory: (zoneId: number, days = 30) => request<RecHistory>("GET", `/api/zones/${zoneId}/recommendation-history?days=${days}`),
+  farmRecHistory: (farmId: number, days = 30) =>
+    request<RecHistory>("GET", `/api/farms/${farmId}/recommendation-history?days=${days}`),
+  devices: (farmId: number) => request<Device[]>("GET", `/api/farms/${farmId}/devices`),
+  updateDevice: (id: number, body: { name?: string; sample_period_s?: number }) => request<Device>("PATCH", `/api/devices/${id}`, body),
+  dataQuality: (farmId: number, hours = 24) => request<DataQuality>("GET", `/api/farms/${farmId}/data-quality?hours=${hours}`),
+  calibrations: (sensorId: number) => request<Calibration[]>("GET", `/api/sensors/${sensorId}/calibrations`),
+  calibrate: (sensorId: number, body: { method: string; gain?: number; offset?: number; points?: { raw: number; reference: number }[]; notes?: string }) =>
+    request<Calibration>("POST", `/api/sensors/${sensorId}/calibrations`, body),
+  weather: (farmId: number) => request<Weather>("GET", `/api/farms/${farmId}/weather`),
+  refreshWeather: (farmId: number) => request("POST", `/api/farms/${farmId}/weather/refresh`),
+  analytics: (farmId: number, days: number) => request<FarmAnalytics>("GET", `/api/farms/${farmId}/analytics?days=${days}`),
+  audit: (farmId: number, limit = 100) => request<AuditEntry[]>("GET", `/api/farms/${farmId}/audit?limit=${limit}`),
+  organizations: () => request<Organization[]>("GET", "/api/organizations"),
+  orgUsage: (id: number) => request<OrgUsage>("GET", `/api/organizations/${id}/usage`),
+  subscriptions: (orgId: number) => request<Subscription[]>("GET", `/api/organizations/${orgId}/subscriptions`),
+  plans: () => request<Plan[]>("GET", "/api/plans"),
 };
+
+// ---- farm operations types ---------------------------------------------------
+
+export type RejectionReason =
+  | "rain_or_wet" | "already_irrigated" | "sensor_doubt" | "field_work" | "water_unavailable" | "too_much" | "too_little" | "other";
+
+export interface Farm {
+  id: number;
+  name: string;
+  region: string | null;
+  latitude: number;
+  longitude: number;
+  timezone: string;
+  water_source: string | null;
+  organization_id: number | null;
+  paused_at: string | null;
+  paused_by: string | null;
+}
+
+export interface SensorState {
+  id: number;
+  key: string;
+  metric: Metric;
+  unit: string;
+  zone_id: number | null;
+  zone: string | null;
+  device_id: string;
+  depth_cm: number | null;
+  position: string | null;
+  active: boolean;
+  last_value: number | null;
+  last_seen_at: string | null;
+  stale: boolean;
+  calibrated: boolean;
+}
+
+export interface GreenhouseSummary {
+  id: number;
+  name: string;
+  farm: { id: number; name: string; paused_at: string | null };
+  role: Role;
+  area_m2: number;
+  cover_type: string;
+  et_factor: number;
+  water_ec_ds_m: number | null;
+  air_temp_band: { min_c: number | null; max_c: number | null } | null;
+  latest: { air_temperature: number | null; air_humidity: number | null };
+  open_alerts: number;
+  zones: ZoneCard[];
+  sensors: SensorState[];
+}
+
+export interface CropCycle {
+  id: number;
+  zone_id: number;
+  crop_profile_id: number;
+  variety: string | null;
+  planted_on: string;
+  ended_on: string | null;
+  plant_count: number;
+  expected_end_on: string | null;
+  yield_kg: number | null;
+  notes: string | null;
+  created_at: string;
+}
+
+export interface Forecast {
+  zone_id: number;
+  kind: "estimated";
+  method: "weather_forecast" | "recent_requirement" | null;
+  days: { day: string; et0_outside_mm: number | null; kc: number | null; etc_mm: number; requirement_l: number; t_max_c: number | null }[];
+  hours_until_irrigation: number | null;
+  urgency: string | null;
+  limitations: string[];
+  total_l?: number;
+}
+
+export interface RecHistory {
+  days: number;
+  total: number;
+  by_status: Record<string, number>;
+  acceptance_pct: number | null;
+  adjusted: number;
+  rejection_reasons: Record<string, number>;
+  items: {
+    id: number;
+    zone_id: number;
+    created_at: string;
+    urgency: string;
+    volume_l: number;
+    duration_min: number;
+    confidence: string;
+    status: string;
+    decided_by: string | null;
+    decided_at: string | null;
+    rejection_reason: string | null;
+    feedback: string | null;
+    approved_duration_min: number | null;
+  }[];
+}
+
+export interface Device {
+  id: number;
+  device_id: string;
+  farm_id: number;
+  name: string | null;
+  kind: string;
+  sample_period_s: number;
+  firmware_version: string | null;
+  last_seen_at: string | null;
+  last_status_at: string | null;
+  rssi_dbm: number | null;
+  supply_v: number | null;
+  uptime_s: number | null;
+  buffered: number | null;
+  created_at: string;
+  online: boolean;
+  sensors: number;
+  actuators: number;
+}
+
+export interface DataQuality {
+  hours: number;
+  overall_completeness_pct: number | null;
+  rejected_unknown_sensor: number;
+  sensors: {
+    sensor_id: number;
+    sensor: string;
+    metric: Metric;
+    zone_id: number | null;
+    device_id: string;
+    received: number;
+    expected: number;
+    completeness_pct: number | null;
+    largest_gap_min: number;
+    rejected: number;
+    last_seen_at: string | null;
+    calibrated: boolean;
+  }[];
+}
+
+export interface Calibration {
+  id: number;
+  sensor_id: number;
+  created_at: string;
+  method: string;
+  gain: number;
+  offset: number;
+  points: { raw: number; reference: number }[];
+  notes: string | null;
+  created_by: string | null;
+}
+
+export interface WeatherDay {
+  day: string;
+  t_min_c: number | null;
+  t_max_c: number | null;
+  et0_mm: number | null;
+  radiation_mj_m2: number | null;
+  precipitation_mm: number | null;
+  is_forecast: boolean;
+  source: string;
+}
+
+export interface Weather {
+  provider: string;
+  latitude: number;
+  longitude: number;
+  today: string;
+  days: WeatherDay[];
+}
+
+export interface ZoneComparison {
+  zone_id: number;
+  zone: string;
+  greenhouse: string;
+  crop: string | null;
+  stage: string | null;
+  area_m2: number;
+  plant_count: number | null;
+  total_l: number;
+  l_per_day: number;
+  l_per_m2_day: number | null;
+  l_per_plant_day: number | null;
+  trend_l_per_day2: number | null;
+  soil_moisture_pct: number | null;
+  requirement_l_day: number | null;
+  events: number;
+  mean_interval_h: number | null;
+  mean_duration_min: number | null;
+}
+
+export interface FarmAnalytics {
+  days: number;
+  water: { days: string[]; zones: Record<string, number[]>; measured_share_pct: number | null };
+  zones: ZoneComparison[];
+  recommendations: RecHistory | null;
+}
+
+export interface AuditEntry {
+  id: number;
+  at: string;
+  actor: string;
+  action: string;
+  object_type: string | null;
+  object_id: number | null;
+  details: Record<string, unknown>;
+  ip: string | null;
+}
+
+export interface Organization {
+  id: number;
+  name: string;
+  legal_name: string | null;
+  ice: string | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+  status: string;
+  created_at: string;
+}
+
+export interface Plan {
+  id: number;
+  code: string;
+  name: string;
+  max_zones: number | null;
+  max_farms: number | null;
+  price_mad_per_zone_season: number | null;
+  features: string[];
+  active: boolean;
+}
+
+export interface Subscription {
+  id: number;
+  organization_id: number;
+  plan_id: number;
+  starts_on: string;
+  ends_on: string | null;
+  zones_billed: number;
+  status: string;
+  invoice_ref: string | null;
+  notes: string | null;
+  plan: Plan;
+}
+
+export interface OrgUsage {
+  organization_id: number;
+  farms: number;
+  zones: number;
+  plan: string | null;
+  max_zones: number | null;
+  subscription_status: string | null;
+  ends_on: string | null;
+  farm_list: { id: number; name: string }[];
+}

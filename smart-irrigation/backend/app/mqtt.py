@@ -7,6 +7,10 @@ Topics (``{p}`` = MQTT_PREFIX, default ``oepp``)::
          "readings": {"gh1-z1-moist-a": 27.4, "gh1-air-t": 24.1}}
         or "readings": [{"sensor": "gh1-z1-moist-a", "value": 27.4, "ts": ...}, ...]
 
+    {p}/{device_id}/status                         device → platform (heartbeat, every few minutes)
+        {"fw": "1.2.0", "rssi": -67, "supply_v": 12.3, "uptime_s": 86400, "buffered": 0}
+        (a broker last-will of {"online": false} marks the controller offline at once)
+
     {p}/{device_id}/actuator/{actuator_key}/state  device → platform
         {"state": "open" | "closed", "event_id": 42, "volume_l": 315.2}
 
@@ -36,13 +40,19 @@ class TelemetryMessage:
 
 
 @dataclass
+class StatusMessage:
+    device_id: str
+    payload: dict
+
+
+@dataclass
 class StateMessage:
     device_id: str
     actuator_key: str
     payload: dict
 
 
-def parse_message(topic: str, raw: bytes) -> TelemetryMessage | StateMessage | None:
+def parse_message(topic: str, raw: bytes) -> TelemetryMessage | StateMessage | StatusMessage | None:
     parts = topic.split("/")
     if len(parts) < 3 or parts[0] != settings.mqtt_prefix:
         return None
@@ -72,6 +82,8 @@ def parse_message(topic: str, raw: bytes) -> TelemetryMessage | StateMessage | N
                         ts = default_ts
                     readings.append(Reading(str(it["sensor"]), it["value"], ts))
         return TelemetryMessage(device_id, readings)
+    if len(parts) == 3 and parts[2] == "status":
+        return StatusMessage(device_id, payload)
     if len(parts) == 5 and parts[2] == "actuator" and parts[4] == "state":
         return StateMessage(device_id, parts[3], payload)
     return None

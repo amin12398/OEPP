@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import schemas
 from ..db import utcnow
 from ..models import IrrigationEvent, Recommendation, Schedule, Zone
-from ..services import automation, recommendations
-from .deps import Principal, SessionDep, UserAuth, readable, writable
+from ..services import audit, automation, recommendations
+from .deps import Principal, SessionDep, UserAuth, client_ip, readable, writable
 from .presenters import irrigation_error, recommendation_out
 
 router = APIRouter(prefix="/api")
@@ -38,7 +38,7 @@ def compute_recommendation(zone_id: int, p: Principal = UserAuth, session: Sessi
 
 
 @router.post("/recommendations/{rec_id}/approve", response_model=schemas.IrrigationEventOut)
-def approve_recommendation(rec_id: int, body: schemas.DecisionIn, p: Principal = UserAuth,
+def approve_recommendation(rec_id: int, body: schemas.DecisionIn, request: Request, p: Principal = UserAuth,
                            session: Session = SessionDep):
     rec = writable(session, p, Recommendation, rec_id)
     if rec.status != "pending":
@@ -49,6 +49,10 @@ def approve_recommendation(rec_id: int, body: schemas.DecisionIn, p: Principal =
     rec.decided_by = p.name
     duration = body.duration_min or rec.duration_min
     volume = rec.volume_l if body.duration_min is None else None
+    if body.duration_min is not None and abs(body.duration_min - rec.duration_min) > 0.05:
+        rec.approved_duration_min = body.duration_min
+        rec.rejection_reason = body.reason  # e.g. too_much / too_little
+    rec.feedback = body.feedback
     try:
         event = automation.start_irrigation(
             session, zone, duration_min=duration, source="recommendation",
@@ -57,12 +61,15 @@ def approve_recommendation(rec_id: int, body: schemas.DecisionIn, p: Principal =
     except automation.IrrigationError as e:
         session.rollback()
         raise irrigation_error(e, p.language) from None
+    audit.record(session, p, "recommendation.approve", farm_id=zone.greenhouse.farm_id, obj=rec,
+                 details={"duration_min": duration, "proposed_min": rec.duration_min, "event_id": event.id},
+                 ip=client_ip(request))
     session.commit()
     return event
 
 
 @router.post("/recommendations/{rec_id}/reject", response_model=schemas.RecommendationOut)
-def reject_recommendation(rec_id: int, body: schemas.DecisionIn, p: Principal = UserAuth,
+def reject_recommendation(rec_id: int, body: schemas.DecisionIn, request: Request, p: Principal = UserAuth,
                           session: Session = SessionDep):
     rec = writable(session, p, Recommendation, rec_id)
     if rec.status != "pending":
@@ -70,12 +77,17 @@ def reject_recommendation(rec_id: int, body: schemas.DecisionIn, p: Principal = 
     rec.status = "rejected"
     rec.decided_at = utcnow()
     rec.decided_by = p.name
+    rec.rejection_reason = body.reason or "other"
+    rec.feedback = body.feedback
+    zone = session.get(Zone, rec.zone_id)
+    audit.record(session, p, "recommendation.reject", farm_id=zone.greenhouse.farm_id, obj=rec,
+                 details={"reason": rec.rejection_reason, "feedback": body.feedback}, ip=client_ip(request))
     session.commit()
     return recommendation_out(rec, p.language)
 
 
 @router.post("/zones/{zone_id}/irrigate", response_model=schemas.IrrigationEventOut)
-def irrigate_now(zone_id: int, body: schemas.ManualIrrigationIn, p: Principal = UserAuth,
+def irrigate_now(zone_id: int, body: schemas.ManualIrrigationIn, request: Request, p: Principal = UserAuth,
                  session: Session = SessionDep):
     zone = writable(session, p, Zone, zone_id)
     note = body.note or f"by {p.name}"
@@ -84,17 +96,21 @@ def irrigate_now(zone_id: int, body: schemas.ManualIrrigationIn, p: Principal = 
     except automation.IrrigationError as e:
         session.rollback()
         raise irrigation_error(e, p.language) from None
+    audit.record(session, p, "irrigation.manual", farm_id=zone.greenhouse.farm_id, obj=event,
+                 details={"zone_id": zone.id, "duration_min": body.duration_min}, ip=client_ip(request))
     session.commit()
     return event
 
 
 @router.post("/zones/{zone_id}/stop")
-def stop(zone_id: int, p: Principal = UserAuth, session: Session = SessionDep):
+def stop(zone_id: int, request: Request, p: Principal = UserAuth, session: Session = SessionDep):
     zone = writable(session, p, Zone, zone_id)
     try:
         event = automation.stop_irrigation(session, zone, reason=f"stopped by {p.name}")
     except automation.IrrigationError as e:
         raise irrigation_error(e, p.language) from None
+    audit.record(session, p, "irrigation.stop", farm_id=zone.greenhouse.farm_id, obj=zone,
+                 details={"event_id": event.id if event else None}, ip=client_ip(request))
     session.commit()
     return {"ok": True, "event_id": event.id if event else None}
 

@@ -99,6 +99,8 @@ class Simulator:
         self.stuck_values: dict[str, float] = {}
         self.mqtt = None
         self.pending_states: list[tuple[ZoneSim, dict]] = []
+        self.started = time.monotonic()
+        self.next_status = 0.0
 
     # ---- physics -------------------------------------------------------------
     def step(self, t: datetime, dt_min: float) -> None:
@@ -233,6 +235,20 @@ class Simulator:
             else:
                 self.http("POST", f"/api/actuators/{z.valve_key}/state", payload)
 
+    def send_status(self) -> None:
+        """Heartbeat of each simulated controller (firmware, Wi-Fi signal, supply voltage, uptime)."""
+        if time.monotonic() < self.next_status:
+            return
+        self.next_status = time.monotonic() + 120
+        devices = ["esp32-gh1-climate"] + [z.device for z in self.zones.values()]
+        for i, dev in enumerate(devices):
+            payload = {"fw": "sim-0.3", "rssi": -58 - 4 * i, "supply_v": round(12.1 + 0.05 * i, 2),
+                       "uptime_s": int(time.monotonic() - self.started), "buffered": 0}
+            if self.mqtt:
+                self.mqtt.publish(f"{PREFIX}/{dev}/status", json.dumps(payload), qos=1)
+            else:
+                self.http("POST", f"/api/devices/{dev}/status", payload)
+
     def poll_commands(self, now: datetime) -> None:
         for z in self.zones.values():
             for cmd in self.http("GET", f"/api/devices/{z.device}/commands"):
@@ -302,6 +318,7 @@ class Simulator:
                     readings = self.readings(now)
                 self.flush_states()
                 self.send(now, readings)
+                self.send_status()
                 last = now
                 status = " ".join(
                     f"z{z.n}={z.theta:.1f}%{'💧' if z.valve_open else ''}" for z in self.zones.values()

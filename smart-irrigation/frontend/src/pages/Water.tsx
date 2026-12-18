@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { TooltipProps } from "recharts";
-import { api, download } from "../api";
-import { Tile } from "../components/ui";
+import { api, canWrite, download } from "../api";
+import { useAuth } from "../auth";
+import { Status, Tile } from "../components/ui";
 import { fmt, litres, shortDate, usePolling } from "../format";
 import { useI18n, type Key } from "../i18n";
 
@@ -30,8 +31,103 @@ function DayTooltip({ active, payload, label }: TooltipProps<number, string>) {
   );
 }
 
+/** Zone comparison, recommendation follow-up and outside weather for one farm. */
+function FarmAnalytics({ farmId, days, role }: { farmId: number; days: number; role: "owner" | "manager" | "viewer" }) {
+  const { t, tc } = useI18n();
+  const a = usePolling(() => api.analytics(farmId, days), 120000, [farmId, days]);
+  const w = usePolling(() => api.weather(farmId), 600000, [farmId]);
+  const [msg, setMsg] = useState<string | null>(null);
+  const rec = a.data?.recommendations;
+  const refresh = async () => {
+    try {
+      await api.refreshWeather(farmId);
+      w.reload();
+      setMsg(null);
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : String(e));
+    }
+  };
+  return (
+    <>
+      <div className="section-title"><h2>{t("an.compare")}</h2>
+        {a.data?.water.measured_share_pct != null && <span className="muted small">{t("an.measuredShare", { v: fmt(a.data.water.measured_share_pct, 0) })}</span>}
+      </div>
+      <div className="card" style={{ overflowX: "auto" }}>
+        <table>
+          <thead>
+            <tr><th>{t("w.zone")}</th><th>{t("an.cropStage")}</th><th className="r">{t("an.perDay")}</th><th className="r">{t("an.perM2")}</th>
+              <th className="r">{t("an.perPlant")}</th><th className="r">{t("an.events")}</th><th className="r">{t("an.interval")}</th>
+              <th className="r">{t("an.duration")}</th><th className="r">{t("an.trend")}</th><th className="r">{t("ov.moisture")}</th></tr>
+          </thead>
+          <tbody>
+            {(a.data?.zones ?? []).map((z) => (
+              <tr key={z.zone_id}>
+                <td>{z.zone}<div className="muted small">{z.greenhouse}</div></td>
+                <td>{z.crop ? `${tc("crop", z.crop)} · ${tc("stage", z.stage)}` : "—"}</td>
+                <td className="r">{litres(z.l_per_day)}{z.requirement_l_day != null && <div className="muted small">{t("an.need", { v: litres(z.requirement_l_day) })}</div>}</td>
+                <td className="r">{fmt(z.l_per_m2_day, 2, t("an.lUnit"))}</td>
+                <td className="r">{fmt(z.l_per_plant_day, 2, t("an.lUnit"))}</td>
+                <td className="r">{z.events}</td>
+                <td className="r">{fmt(z.mean_interval_h, 1, " h")}</td>
+                <td className="r">{fmt(z.mean_duration_min, 0, " min")}</td>
+                <td className="r">{z.trend_l_per_day2 == null ? <span className="muted small">{t("an.trendNa")}</span>
+                  : `${z.trend_l_per_day2 > 0 ? "↗" : z.trend_l_per_day2 < 0 ? "↘" : "→"} ${fmt(z.trend_l_per_day2, 1, t("an.lPerDayUnit"))}`}</td>
+                <td className="r">{fmt(z.soil_moisture_pct, 1, " %")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="estimate-note">{t("an.compareHelp")}</p>
+      </div>
+
+      <div className="grid grid-2" style={{ marginTop: 16, alignItems: "start" }}>
+        <div className="card">
+          <div className="card-head"><h2>{t("rh.farmTitle")}</h2></div>
+          {rec ? (
+            <div className="kv" style={{ gridTemplateColumns: "1fr 1fr" }}>
+              <div><span>{t("rh.proposals")}</span><b>{rec.total}</b></div>
+              <div><span>{t("rh.acceptance")}</span><b>{fmt(rec.acceptance_pct, 0, " %")}</b></div>
+              <div><span>{t("rec.rejected")}</span><b>{rec.by_status.rejected ?? 0}</b></div>
+              <div><span>{t("rh.adjusted")}</span><b>{rec.adjusted}</b></div>
+            </div>
+          ) : <div className="muted small">—</div>}
+          {rec && Object.keys(rec.rejection_reasons).length > 0 && (
+            <div className="pill-list">{Object.entries(rec.rejection_reasons).map(([r, n]) => <span key={r} className="chip">{t(`rej.${r}` as Key)} × {n}</span>)}</div>
+          )}
+          <p className="estimate-note">{t("rh.help")}</p>
+        </div>
+
+        <div className="card" style={{ overflowX: "auto" }}>
+          <div className="card-head"><h2>{t("wx.title")}</h2>
+            {canWrite(role) && <button className="ghost small" onClick={refresh}>↻ {t("wx.refresh")}</button>}
+          </div>
+          {msg && <div className="small"><Status tone="warning">{msg}</Status></div>}
+          {w.data && w.data.days.length > 0 ? (
+            <table className="subtable">
+              <thead><tr><th>{t("w.date")}</th><th className="r">{t("wx.temp")}</th><th className="r">{t("wx.et0")}</th><th className="r">{t("wx.rain")}</th><th /></tr></thead>
+              <tbody>
+                {w.data.days.map((d) => (
+                  <tr key={d.day} style={d.day === w.data!.today ? { fontWeight: 600 } : undefined}>
+                    <td>{shortDate(d.day)}</td>
+                    <td className="r">{fmt(d.t_min_c, 0)}–{fmt(d.t_max_c, 0, " °C")}</td>
+                    <td className="r">{fmt(d.et0_mm, 1, " mm")}</td>
+                    <td className="r">{fmt(d.precipitation_mm, 1, " mm")}</td>
+                    <td className="small muted">{d.is_forecast ? t("wx.forecast") : ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : <div className="muted small">{t("wx.none")}</div>}
+          <p className="estimate-note">{t("wx.help")}</p>
+        </div>
+      </div>
+    </>
+  );
+}
+
 export default function Water() {
   const { t, lang } = useI18n();
+  const { me } = useAuth();
   const [days, setDays] = useState(14);
   const { data, error } = usePolling(() => api.water(days), 60000, [days]);
 
@@ -116,6 +212,7 @@ export default function Water() {
           </div>
         </>
       )}
+      {me?.farms.map((f) => <FarmAnalytics key={f.id} farmId={f.id} days={days} role={f.role} />)}
     </>
   );
 }

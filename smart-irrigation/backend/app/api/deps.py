@@ -24,8 +24,8 @@ from ..config import settings
 from ..db import as_utc, get_session, utcnow
 from ..i18n import pick_language
 from ..models import (
-    Actuator, Alert, DeviceKey, Farm, FarmMember, Greenhouse, IrrigationEvent, Recommendation, Schedule, Sensor, User,
-    Zone,
+    Actuator, Alert, CropCycle, Device, DeviceKey, Farm, FarmMember, Greenhouse, IrrigationEvent, Recommendation,
+    Schedule, Sensor, User, Zone,
 )
 from ..security import DEVICE_KEY_PREFIX, device_key_hash, read_token
 
@@ -135,14 +135,14 @@ def require_admin(p: Principal = Depends(require_user)) -> Principal:
 def farm_id_of(session: Session, obj) -> int | None:
     if isinstance(obj, Farm):
         return obj.id
-    if isinstance(obj, Greenhouse):
+    if isinstance(obj, (Greenhouse, Device)):
         return obj.farm_id
     if isinstance(obj, Zone):
         return obj.greenhouse.farm_id
     if isinstance(obj, Sensor):
         gh = session.get(Greenhouse, obj.greenhouse_id)
         return gh.farm_id if gh else None
-    if isinstance(obj, (Actuator, Recommendation, IrrigationEvent, Schedule)):
+    if isinstance(obj, (Actuator, Recommendation, IrrigationEvent, Schedule, CropCycle)):
         zone = session.get(Zone, obj.zone_id) if obj.zone_id is not None else None
         return zone.greenhouse.farm_id if zone else None
     if isinstance(obj, Alert):
@@ -208,3 +208,10 @@ SessionDep = Depends(get_session)
 Auth = Depends(current_principal)
 UserAuth = Depends(require_user)
 AdminAuth = Depends(require_admin)
+
+
+def client_ip(request: Request) -> str | None:
+    fwd = request.headers.get("x-forwarded-for")
+    if fwd:
+        return fwd.split(",")[0].strip()[:64]
+    return request.client.host if request.client else None

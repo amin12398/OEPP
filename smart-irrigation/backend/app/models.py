@@ -10,15 +10,70 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .db import Base, utcnow
 
 
+class Plan(Base):
+    """A commercial plan: what a customer may use and its price (set by the platform staff)."""
+
+    __tablename__ = "plans"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(40), unique=True)
+    name: Mapped[str] = mapped_column(String(120))
+    max_zones: Mapped[int | None] = mapped_column(Integer)  # None = unlimited
+    max_farms: Mapped[int | None] = mapped_column(Integer)
+    price_mad_per_zone_season: Mapped[float | None] = mapped_column(Float)
+    features: Mapped[list] = mapped_column(JSON, default=list)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class Organization(Base):
+    """A customer (tenant): owns one or more farms and holds the subscription."""
+
+    __tablename__ = "organizations"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(160))
+    legal_name: Mapped[str | None] = mapped_column(String(200))
+    ice: Mapped[str | None] = mapped_column(String(20))  # Moroccan company identifier
+    contact_email: Mapped[str | None] = mapped_column(String(255))
+    contact_phone: Mapped[str | None] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20), default="active")  # active | suspended
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    farms: Mapped[list[Farm]] = relationship(back_populates="organization")
+    subscriptions: Mapped[list[Subscription]] = relationship(back_populates="organization", cascade="all, delete-orphan")
+
+
+class Subscription(Base):
+    __tablename__ = "subscriptions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    organization_id: Mapped[int] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
+    plan_id: Mapped[int] = mapped_column(ForeignKey("plans.id"))
+    starts_on: Mapped[date] = mapped_column(Date)
+    ends_on: Mapped[date | None] = mapped_column(Date)
+    zones_billed: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(20), default="active")  # trial | active | past_due | cancelled
+    invoice_ref: Mapped[str | None] = mapped_column(String(80))
+    notes: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    organization: Mapped[Organization] = relationship(back_populates="subscriptions")
+    plan: Mapped[Plan] = relationship()
+
+
 class Farm(Base):
     __tablename__ = "farms"
     id: Mapped[int] = mapped_column(primary_key=True)
+    organization_id: Mapped[int | None] = mapped_column(ForeignKey("organizations.id", ondelete="SET NULL"), index=True)
     name: Mapped[str] = mapped_column(String(120))
     region: Mapped[str | None] = mapped_column(String(120))
-    latitude: Mapped[float] = mapped_column(Float, default=30.4)  # Souss-Massa
-    longitude: Mapped[float] = mapped_column(Float, default=-9.6)
+    latitude: Mapped[float] = mapped_column(Float, default=31.63)  # Marrakech
+    longitude: Mapped[float] = mapped_column(Float, default=-8.0)
     timezone: Mapped[str] = mapped_column(String(64), default="Africa/Casablanca")
+    water_source: Mapped[str | None] = mapped_column(String(40))  # well | network | basin | mixed
+    # Emergency stop: while set, schedules and automatic mode are paused for the whole farm.
+    paused_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    paused_by: Mapped[str | None] = mapped_column(String(255))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    organization: Mapped[Organization | None] = relationship(back_populates="farms")
 
     greenhouses: Mapped[list[Greenhouse]] = relationship(back_populates="farm", cascade="all, delete-orphan")
 
@@ -34,6 +89,9 @@ class Greenhouse(Base):
     et_factor: Mapped[float] = mapped_column(Float, default=0.7)
     # EC of the irrigation water feeding this greenhouse (well / dam / desalination).
     water_ec_ds_m: Mapped[float | None] = mapped_column(Float, default=None)
+    # Air temperature band for alerts, entered by the agronomist for the crop grown (no default).
+    air_temp_min_c: Mapped[float | None] = mapped_column(Float)
+    air_temp_max_c: Mapped[float | None] = mapped_column(Float)
 
     farm: Mapped[Farm] = relationship(back_populates="greenhouses")
     zones: Mapped[list[Zone]] = relationship(back_populates="greenhouse", cascade="all, delete-orphan")
@@ -89,12 +147,33 @@ class Zone(Base):
     # Automation: manual (recommendations only) | approval (farmer approves, then runs) | auto
     automation_mode: Mapped[str] = mapped_column(String(20), default="approval")
     max_daily_volume_l: Mapped[float | None] = mapped_column(Float)
+    # Growth stage set by hand when the calendar does not match the crop (initial | development | mid_season | late_season).
+    stage_override: Mapped[str | None] = mapped_column(String(20))
 
     greenhouse: Mapped[Greenhouse] = relationship(back_populates="zones")
     crop_profile: Mapped[CropProfile | None] = relationship()
     plants: Mapped[list[Plant]] = relationship(back_populates="zone", cascade="all, delete-orphan")
     sensors: Mapped[list[Sensor]] = relationship(back_populates="zone")
     actuators: Mapped[list[Actuator]] = relationship(back_populates="zone")
+
+
+class CropCycle(Base):
+    """One season of one crop in one zone: planting to uprooting. The open cycle drives the zone."""
+
+    __tablename__ = "crop_cycles"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    zone_id: Mapped[int] = mapped_column(ForeignKey("zones.id", ondelete="CASCADE"), index=True)
+    crop_profile_id: Mapped[int] = mapped_column(ForeignKey("crop_profiles.id"))
+    variety: Mapped[str | None] = mapped_column(String(120))
+    planted_on: Mapped[date] = mapped_column(Date)
+    ended_on: Mapped[date | None] = mapped_column(Date)
+    plant_count: Mapped[int] = mapped_column(Integer, default=0)
+    expected_end_on: Mapped[date | None] = mapped_column(Date)
+    yield_kg: Mapped[float | None] = mapped_column(Float)  # entered at the end of the cycle
+    notes: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    crop_profile: Mapped[CropProfile] = relationship()
 
 
 class Plant(Base):
@@ -124,8 +203,60 @@ class Sensor(Base):
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_value: Mapped[float | None] = mapped_column(Float)
+    # Where the probe sits in the zone (e.g. "row 3, 10 cm from emitter").
+    position: Mapped[str | None] = mapped_column(String(120))
+    # Current calibration: value = gain × raw + offset (history in sensor_calibrations).
+    cal_gain: Mapped[float | None] = mapped_column(Float)
+    cal_offset: Mapped[float | None] = mapped_column(Float)
+    calibrated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     zone: Mapped[Zone | None] = relationship(back_populates="sensors")
+
+
+class SensorCalibration(Base):
+    __tablename__ = "sensor_calibrations"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    sensor_id: Mapped[int] = mapped_column(ForeignKey("sensors.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    method: Mapped[str] = mapped_column(String(20))  # offset | linear | two_point | reset
+    gain: Mapped[float] = mapped_column(Float, default=1.0)
+    offset: Mapped[float] = mapped_column(Float, default=0.0)
+    points: Mapped[list] = mapped_column(JSON, default=list)  # [{"raw": .., "reference": ..}, ...]
+    notes: Mapped[str | None] = mapped_column(Text)
+    created_by: Mapped[str | None] = mapped_column(String(255))
+
+
+class Device(Base):
+    """A field controller or gateway, registered on one farm."""
+
+    __tablename__ = "devices"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    device_id: Mapped[str] = mapped_column(String(80), unique=True)  # id used in MQTT topics
+    farm_id: Mapped[int] = mapped_column(ForeignKey("farms.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str | None] = mapped_column(String(120))
+    kind: Mapped[str] = mapped_column(String(20), default="controller")  # controller | gateway
+    sample_period_s: Mapped[int] = mapped_column(Integer, default=15)  # expected time between readings
+    firmware_version: Mapped[str | None] = mapped_column(String(40))
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_status_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    rssi_dbm: Mapped[float | None] = mapped_column(Float)
+    supply_v: Mapped[float | None] = mapped_column(Float)
+    uptime_s: Mapped[int | None] = mapped_column(Integer)
+    buffered: Mapped[int | None] = mapped_column(Integer)  # readings waiting on the device
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class IngestRejection(Base):
+    """Readings refused at ingestion, kept for the data-quality report."""
+
+    __tablename__ = "ingest_rejections"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    farm_id: Mapped[int | None] = mapped_column(Integer, index=True)
+    sensor_id: Mapped[int | None] = mapped_column(Integer, index=True)
+    sensor_key: Mapped[str] = mapped_column(String(80))
+    value: Mapped[str | None] = mapped_column(String(40))
+    reason: Mapped[str] = mapped_column(String(200))
 
 
 class Measurement(Base):
@@ -137,7 +268,8 @@ class Measurement(Base):
     zone_id: Mapped[int | None] = mapped_column(Integer)
     greenhouse_id: Mapped[int] = mapped_column(Integer)
     metric: Mapped[str] = mapped_column(String(40))
-    value: Mapped[float] = mapped_column(Float)
+    value: Mapped[float] = mapped_column(Float)  # calibrated value
+    raw_value: Mapped[float | None] = mapped_column(Float)  # as sent by the device, when a calibration applies
 
     __table_args__ = (
         Index("ix_measurements_zone_metric_time", "zone_id", "metric", "time"),
@@ -179,6 +311,10 @@ class Recommendation(Base):
     status: Mapped[str] = mapped_column(String(20), default="pending")
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     decided_by: Mapped[str | None] = mapped_column(String(80))
+    # Farmer feedback when rejecting or changing a proposal.
+    rejection_reason: Mapped[str | None] = mapped_column(String(40))
+    feedback: Mapped[str | None] = mapped_column(Text)
+    approved_duration_min: Mapped[float | None] = mapped_column(Float)
 
 
 class IrrigationEvent(Base):
@@ -260,6 +396,8 @@ class User(Base):
     notify_min_severity: Mapped[str] = mapped_column(String(10), default="critical")  # info | warning | critical
     # Also message the user when an irrigation waits for approval.
     notify_approvals: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Also message the user when an irrigation finishes (volume applied).
+    notify_irrigation_done: Mapped[bool] = mapped_column(Boolean, default=False)
     # Incremented on password change or "log out everywhere": invalidates issued tokens.
     token_version: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -316,3 +454,35 @@ class Notification(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AuditLog(Base):
+    """Who did what: settings, approvals, commands, team and access changes."""
+
+    __tablename__ = "audit_log"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    farm_id: Mapped[int | None] = mapped_column(Integer, index=True)
+    user_id: Mapped[int | None] = mapped_column(Integer)
+    actor: Mapped[str] = mapped_column(String(255))  # email, "device", "system", "service"
+    action: Mapped[str] = mapped_column(String(60))  # e.g. zone.update, irrigation.approve
+    object_type: Mapped[str | None] = mapped_column(String(40))
+    object_id: Mapped[int | None] = mapped_column(Integer)
+    details: Mapped[dict] = mapped_column(JSON, default=dict)
+    ip: Mapped[str | None] = mapped_column(String(64))
+
+
+class WeatherDay(Base):
+    """Daily outside weather per farm, observed or forecast (Open-Meteo by default)."""
+
+    __tablename__ = "weather_days"
+    farm_id: Mapped[int] = mapped_column(ForeignKey("farms.id", ondelete="CASCADE"), primary_key=True)
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    t_min_c: Mapped[float | None] = mapped_column(Float)
+    t_max_c: Mapped[float | None] = mapped_column(Float)
+    et0_mm: Mapped[float | None] = mapped_column(Float)  # FAO-56 reference ET outside, from the provider
+    radiation_mj_m2: Mapped[float | None] = mapped_column(Float)
+    precipitation_mm: Mapped[float | None] = mapped_column(Float)
+    is_forecast: Mapped[bool] = mapped_column(Boolean, default=False)
+    source: Mapped[str] = mapped_column(String(40), default="open-meteo")
+    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

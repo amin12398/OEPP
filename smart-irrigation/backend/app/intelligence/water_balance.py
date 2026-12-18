@@ -62,6 +62,7 @@ class ZoneInputs:
     last_irrigation_volume_l: float | None = None
     trigger_depletion_pct: float | None = None  # % of TAW; None → DEFAULT_TRIGGER_PCT
     max_pulse_min: float = 60.0  # longest single irrigation; larger doses are split into pulses
+    outdoor_et0_mm: float | None = None  # weather-service ET0 outside the greenhouse (estimate)
 
 
 @dataclass
@@ -164,6 +165,15 @@ def recommend(z: ZoneInputs) -> Recommendation:
             "climate_et0",
             f"Greenhouse air {z.climate.t_min:.1f}–{z.climate.t_max:.1f} °C over 24 h → ET0 {et0:.2f} mm/day.",
             t_min=z.climate.t_min, t_max=z.climate.t_max, et0=et0,
+        )
+    elif z.outdoor_et0_mm is not None:
+        # No greenhouse sensor: outside ET0 from the weather service, reduced by the cover factor.
+        et0 = z.outdoor_et0_mm * z.et_factor
+        warn(
+            "outdoor_et0",
+            f"No greenhouse air temperature: ET0 estimated from outside weather ({z.outdoor_et0_mm:.2f} mm/day) "
+            f"× greenhouse factor {z.et_factor:.2f} = {et0:.2f} mm/day.",
+            outdoor=z.outdoor_et0_mm, factor=z.et_factor, et0=et0,
         )
     else:
         # No climate data: assume a moderate greenhouse demand and say so.

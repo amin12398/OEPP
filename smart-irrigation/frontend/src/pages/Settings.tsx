@@ -5,7 +5,7 @@ import { Field, LanguageSwitcher } from "../components/ui";
 import { ago, dateTime, usePolling } from "../format";
 import { useI18n, type Key } from "../i18n";
 
-type Tab = "profile" | "team" | "devices" | "exports";
+type Tab = "profile" | "team" | "devices" | "exports" | "audit" | "subscription";
 type Notify = (msg: string) => void;
 
 function errText(e: unknown) {
@@ -20,6 +20,7 @@ function Profile({ me, notify }: { me: Me; notify: Notify }) {
   const [channels, setChannels] = useState<Me["notify_channels"]>(me.notify_channels);
   const [severity, setSeverity] = useState(me.notify_min_severity);
   const [approvals, setApprovals] = useState(me.notify_approvals);
+  const [irrigationDone, setIrrigationDone] = useState(me.notify_irrigation_done);
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const messages = usePolling(api.notifications, 30000);
@@ -32,6 +33,7 @@ function Profile({ me, notify }: { me: Me; notify: Notify }) {
     try {
       setMe(await api.updateMe({
         name, phone: phone.trim() || null, notify_channels: channels, notify_min_severity: severity, notify_approvals: approvals,
+        notify_irrigation_done: irrigationDone,
       }));
       notify(t("common.saved"));
     } catch (err) {
@@ -88,6 +90,7 @@ function Profile({ me, notify }: { me: Me; notify: Notify }) {
             </select>
           </Field>
           <label className="check"><input type="checkbox" checked={approvals} onChange={(e) => setApprovals(e.target.checked)} /> {t("set.approvals")}</label>
+          <label className="check"><input type="checkbox" checked={irrigationDone} onChange={(e) => setIrrigationDone(e.target.checked)} /> {t("set.irrigationDone")}</label>
         </div>
         <div className="row" style={{ marginTop: 14 }}>
           <button className="primary" type="submit">{t("common.save")}</button>
@@ -284,6 +287,74 @@ function Exports({ notify }: { notify: Notify }) {
   );
 }
 
+function Audit({ farmId }: { farmId: number }) {
+  const { t } = useI18n();
+  const { data, error } = usePolling(() => api.audit(farmId, 200), 60000, [farmId]);
+  if (error) return <div className="error-banner">{error}</div>;
+  return (
+    <div className="card" style={{ overflowX: "auto" }}>
+      <p className="muted small">{t("aud.help")}</p>
+      {!data?.length ? <div className="empty">{t("aud.none")}</div> : (
+        <table>
+          <thead><tr><th>{t("aud.when")}</th><th>{t("aud.who")}</th><th>{t("aud.action")}</th><th>{t("aud.details")}</th></tr></thead>
+          <tbody>
+            {data.map((a) => (
+              <tr key={a.id}>
+                <td className="small">{dateTime(a.at)}</td>
+                <td className="small" dir="ltr">{a.actor}</td>
+                <td>{t(`aud.a.${a.action}` as Key) === `aud.a.${a.action}` ? a.action : t(`aud.a.${a.action}` as Key)}
+                  {a.object_type && <span className="muted small"> · {a.object_type} {a.object_id ?? ""}</span>}</td>
+                <td className="small muted" dir="ltr" style={{ maxWidth: 420, wordBreak: "break-word" }}>
+                  {Object.entries(a.details).map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : String(v)}`).join(" · ")}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
+function SubscriptionTab() {
+  const { t } = useI18n();
+  const orgs = usePolling(api.organizations, 300000);
+  const org = orgs.data?.[0];
+  const usage = usePolling(() => (org ? api.orgUsage(org.id) : Promise.resolve(null)), 300000, [org?.id]);
+  const subs = usePolling(() => (org ? api.subscriptions(org.id) : Promise.resolve([])), 300000, [org?.id]);
+  if (orgs.data && !org) return <div className="card empty">{t("org.none")}</div>;
+  if (!org) return <div className="empty">{t("common.loading")}</div>;
+  const u = usage.data;
+  return (
+    <div className="grid grid-2" style={{ alignItems: "start" }}>
+      <div className="card">
+        <div className="card-head"><h2>{org.name}</h2><span className="chip">{t(`org.status.${org.status}` as Key)}</span></div>
+        <div className="kv" style={{ gridTemplateColumns: "1fr 1fr" }}>
+          <div><span>{t("org.plan")}</span><b>{u?.plan ?? "—"}</b></div>
+          <div><span>{t("org.zones")}</span><b>{u ? (u.max_zones != null ? `${u.zones} / ${u.max_zones}` : u.zones) : "—"}</b></div>
+          <div><span>{t("org.farms")}</span><b>{u?.farm_list.map((f) => f.name).join(", ") || "—"}</b></div>
+          <div><span>{t("org.ends")}</span><b>{u?.ends_on ?? "—"}</b></div>
+          {org.ice && <div><span>ICE</span><b dir="ltr">{org.ice}</b></div>}
+          {org.contact_email && <div><span>{t("set.email")}</span><b dir="ltr">{org.contact_email}</b></div>}
+        </div>
+        <p className="estimate-note">{t("org.help")}</p>
+      </div>
+      <div className="card" style={{ overflowX: "auto" }}>
+        <div className="card-head"><h2>{t("org.subscriptions")}</h2></div>
+        <table>
+          <thead><tr><th>{t("org.plan")}</th><th>{t("org.period")}</th><th className="r">{t("org.zonesBilled")}</th><th>{t("org.statusCol")}</th><th>{t("org.invoice")}</th></tr></thead>
+          <tbody>
+            {(subs.data ?? []).map((s) => (
+              <tr key={s.id}><td>{s.plan.name}</td><td className="small">{s.starts_on} → {s.ends_on ?? "…"}</td><td className="r">{s.zones_billed}</td>
+                <td>{t(`org.sub.${s.status}` as Key)}</td><td className="small" dir="ltr">{s.invoice_ref ?? "—"}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 export default function Settings() {
   const { t } = useI18n();
   const { me } = useAuth();
@@ -302,13 +373,15 @@ export default function Settings() {
     { id: "team", label: "set.team", show: !!farm },
     { id: "devices", label: "set.devices", show: !!farm && canWrite(farm.role) },
     { id: "exports", label: "set.exports", show: true },
+    { id: "audit", label: "set.audit", show: !!farm && farm.role === "owner" },
+    { id: "subscription", label: "set.subscription", show: me.is_admin || me.farms.some((f) => f.role === "owner") },
   ];
 
   return (
     <>
       <div className="page-head">
         <h1>{t("set.title")}</h1>
-        {me.farms.length > 1 && (tab === "team" || tab === "devices") && (
+        {me.farms.length > 1 && (tab === "team" || tab === "devices" || tab === "audit") && (
           <label className="row small muted">
             {t("set.farm")}
             <select value={farmId ?? ""} onChange={(e) => setFarmId(Number(e.target.value))}>
@@ -328,6 +401,8 @@ export default function Settings() {
       {tab === "team" && (farm ? <Team farmId={farm.id} role={farm.role} notify={notify} /> : <div className="empty">{t("set.noFarm")}</div>)}
       {tab === "devices" && farm && <Devices farmId={farm.id} notify={notify} />}
       {tab === "exports" && <Exports notify={notify} />}
+      {tab === "audit" && farm && <Audit farmId={farm.id} />}
+      {tab === "subscription" && <SubscriptionTab />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </>
   );

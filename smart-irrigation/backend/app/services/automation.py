@@ -143,6 +143,10 @@ def start_irrigation(
         )
     if zone_state.active_irrigation(session, zone.id):
         raise IrrigationError(f"Zone '{zone.name}' is already being irrigated", "already_irrigating", zone=zone.name)
+    farm = zone.greenhouse.farm
+    if farm.paused_at is not None:
+        since = f"{as_utc(farm.paused_at):%Y-%m-%d %H:%M} UTC"
+        raise IrrigationError(f"Farm in emergency stop since {since}", "farm_paused", since=since)
 
     system_flow_lph = zone.emitter_count * zone.emitter_flow_lph
     if planned_volume_l is None and system_flow_lph > 0:
@@ -238,6 +242,9 @@ def handle_actuator_state(session: Session, actuator_key: str, payload: dict) ->
         if volume is None and event.started_at:
             volume = _integrate_flow(session, actuator.zone_id, as_utc(event.started_at), now)
         event.actual_volume_l = round(float(volume), 1) if volume is not None else None
+        if event.status == "completed":
+            from . import notifications  # local import: notifications imports this module's callers
+            notifications.notify_irrigation_done(session, session.get(Zone, actuator.zone_id), event)
 
 
 def timeout_stale_requests(session: Session, timeout_min: int = 5) -> list[IrrigationEvent]:
@@ -251,3 +258,39 @@ def timeout_stale_requests(session: Session, timeout_min: int = 5) -> list[Irrig
         e.ended_at = utcnow()
         e.note = ((e.note + "; ") if e.note else "") + "controller did not acknowledge the command"
     return stale
+
+
+def emergency_stop(session: Session, farm, by: str) -> dict:
+    """Close every valve of the farm, cancel undelivered commands, pause schedules and automatic mode."""
+    from . import notifications
+
+    now = utcnow()
+    cancelled = 0
+    zones = [z for gh in farm.greenhouses for z in gh.zones]
+    device_ids = {a.device_id for z in zones for a in z.actuators}
+    for cmd in session.scalars(select(DeviceCommand).where(
+        DeviceCommand.device_id.in_(device_ids), DeviceCommand.delivered_at.is_(None)
+    )) if device_ids else []:
+        cmd.delivered_at = now
+        cmd.delivered_via = "cancelled"
+        cancelled += 1
+    closed = 0
+    for zone in zones:
+        for valve in zone.actuators:
+            send_command(session, valve, {"action": "close", "event_id": None, "reason": "emergency_stop"})
+            closed += 1
+        event = zone_state.active_irrigation(session, zone.id)
+        if event is not None:
+            event.note = ((event.note + "; ") if event.note else "") + f"emergency stop by {by}"
+            if event.status == "requested":
+                event.status = "cancelled"
+                event.ended_at = now
+    farm.paused_at = now
+    farm.paused_by = by
+    notifications.notify_emergency_stop(session, farm, by)
+    return {"valves_closed": closed, "commands_cancelled": cancelled, "paused_at": now.isoformat()}
+
+
+def resume(session: Session, farm) -> None:
+    farm.paused_at = None
+    farm.paused_by = None

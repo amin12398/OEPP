@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { api, canWrite, type Metric, type Point, type RecommendationDetail, type Zone } from "../api";
 import { MetricChart } from "../components/MetricChart";
 import { MoistureGauge, SeverityStatus, Status, UrgencyStatus } from "../components/ui";
+import { CropCyclePanel, ForecastPanel, RecHistoryPanel, RejectForm } from "../components/ZonePanels";
 import { Schedules, ZoneSettings } from "../components/ZoneSettings";
 import { ago, dateTime, fmt, litres, usePolling } from "../format";
 import { useI18n, type Key } from "../i18n";
@@ -20,6 +21,7 @@ function RecommendationCard({
 }: { rec: RecommendationDetail | null; zoneId: number; busy: boolean; run: Run; editable: boolean }) {
   const { t, tc } = useI18n();
   const [minutes, setMinutes] = useState<string>("");
+  const [rejecting, setRejecting] = useState(false);
   if (!rec) {
     return (
       <div className="card">
@@ -83,7 +85,7 @@ function RecommendationCard({
               </button>
               <input type="number" min={1} max={180} placeholder={`${Math.round(rec.duration_min)} ${t("common.min")}`} value={minutes}
                 onChange={(e) => setMinutes(e.target.value)} style={{ width: 96 }} aria-label={t("zone.adjust")} />
-              <button disabled={busy} onClick={() => run(() => api.reject(rec.id), t("zone.rejected"))}>{t("zone.reject")}</button>
+              <button disabled={busy} onClick={() => setRejecting(true)}>{t("zone.reject")}…</button>
             </>
           )}
           <button className="ghost" disabled={busy} onClick={() => run(() => api.computeRecommendation(zoneId), t("zone.recUpdated"))}>
@@ -91,6 +93,7 @@ function RecommendationCard({
           </button>
         </div>
       )}
+      {editable && pending && rejecting && <RejectForm recId={rec.id} busy={busy} run={run} onCancel={() => setRejecting(false)} />}
     </div>
   );
 }
@@ -148,10 +151,10 @@ export default function ZoneDetail() {
     <>
       <div className="page-head">
         <div>
-          <div className="crumbs"><Link to="/">{t("nav.overview")}</Link> / {s.greenhouse.name}</div>
+          <div className="crumbs"><Link to="/">{t("nav.overview")}</Link> / <Link to={`/greenhouses/${s.greenhouse.id}`}>{s.greenhouse.name}</Link></div>
           <h1>{s.name}</h1>
           <div className="muted" style={{ marginTop: 4 }}>
-            {s.crop ? `${tc("crop", s.crop)} · ${tc("stage", s.stage)} (${t("zone.day", { n: s.days_after_planting ?? "—" })})` : t("ov.noCrop")}
+            {s.crop ? `${tc("crop", s.crop)} · ${tc("stage", s.stage)} (${z.stage_override ? t("cyc.stageSetByHand") : t("zone.day", { n: s.days_after_planting ?? "—" })})` : t("ov.noCrop")}
             {" · "}{fmt(s.area_m2, 0)} m²
           </div>
         </div>
@@ -226,6 +229,11 @@ export default function ZoneDetail() {
         </div>
       </div>
 
+      <div className="grid grid-2" style={{ marginTop: 16, alignItems: "start" }}>
+        <ForecastPanel zoneId={zoneId} />
+        <CropCyclePanel zone={z} editable={editable} run={run} onChanged={() => { zone.reload(); summary.reload(); }} />
+      </div>
+
       <div className="section-title">
         <h2>{t("zone.measurements")}</h2>
         <div className="segmented" role="group" aria-label={t("zone.timeRange")}>
@@ -269,6 +277,8 @@ export default function ZoneDetail() {
           </table>
         ) : <div className="empty">{t("zone.noHistory")}</div>}
       </div>
+
+      <div style={{ marginTop: 16 }}><RecHistoryPanel zoneId={zoneId} /></div>
 
       <div className="section-title"><h2>{t("zs.title")}</h2></div>
       <div className="grid grid-3" style={{ gridTemplateColumns: "minmax(0,3fr) minmax(0,2fr)", alignItems: "start" }}>

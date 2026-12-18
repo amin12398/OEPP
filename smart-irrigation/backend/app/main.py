@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .api import accounts, dashboard, devices, exports, hierarchy, irrigation
+from .api import accounts, dashboard, devices, exports, hierarchy, irrigation, operations, saas
 from .config import DEV_SECRET, settings
 from .db import init_db
 
@@ -36,7 +36,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Smart Irrigation Intelligence Platform",
-    version="0.2.0",
+    version="0.3.0",
     description="IoT monitoring, FAO-56 irrigation recommendations, anomaly detection and valve automation "
     "for greenhouse crops.",
     lifespan=lifespan,
@@ -47,7 +47,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-for module in (accounts, hierarchy, devices, irrigation, dashboard, exports):
+for module in (accounts, hierarchy, devices, irrigation, dashboard, exports, operations, saas):
     app.include_router(module.router)
 
 

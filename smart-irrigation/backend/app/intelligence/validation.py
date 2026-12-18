@@ -11,6 +11,7 @@ METRICS: dict[str, tuple[str, float, float]] = {
     "ec": ("dS/m", 0.0, 20.0),
     "water_flow": ("L/min", 0.0, 1000.0),
     "water_pressure": ("bar", 0.0, 16.0),
+    "ph": ("pH", 0.0, 14.0),  # nutrient solution or drainage
 }
 
 

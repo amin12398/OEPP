@@ -7,6 +7,8 @@ import { LanguageSwitcher } from "./components/ui";
 import { usePolling } from "./format";
 import { I18nProvider, useI18n } from "./i18n";
 import Alerts from "./pages/Alerts";
+import Devices from "./pages/Devices";
+import Greenhouse from "./pages/Greenhouse";
 import Login from "./pages/Login";
 import Overview from "./pages/Overview";
 import Settings from "./pages/Settings";
@@ -30,6 +32,7 @@ function Shell() {
           <NavLink to="/" end>{t("nav.overview")}</NavLink>
           <NavLink to="/alerts">{t("nav.alerts")} {count > 0 && <span className="count">{count}</span>}</NavLink>
           <NavLink to="/water">{t("nav.water")}</NavLink>
+          <NavLink to="/devices">{t("nav.devices")}</NavLink>
           <NavLink to="/settings">{t("nav.settings")}</NavLink>
         </nav>
         <div className="sidebar-foot">
@@ -46,6 +49,8 @@ function Shell() {
         <Routes>
           <Route path="/" element={<Overview />} />
           <Route path="/zones/:id" element={<ZoneDetail />} />
+          <Route path="/greenhouses/:id" element={<Greenhouse />} />
+          <Route path="/devices" element={<Devices />} />
           <Route path="/alerts" element={<Alerts />} />
           <Route path="/water" element={<Water />} />
           <Route path="/settings" element={<Settings />} />

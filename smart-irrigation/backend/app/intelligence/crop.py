@@ -93,6 +93,20 @@ def growth_stage(params: CropParams, days_after_planting: int) -> str:
     return "harvest_complete"
 
 
+STAGE_OVERRIDES = ("initial", "development", "mid_season", "late_season")
+
+
+def representative_day(params: CropParams, stage: str) -> int:
+    """A day after planting inside `stage`, used when the farm manager sets the stage by hand."""
+    ini, dev, mid, late = params.stage_ini_days, params.stage_dev_days, params.stage_mid_days, params.stage_late_days
+    return {
+        "initial": ini // 2,
+        "development": ini + dev // 2,
+        "mid_season": ini + dev + mid // 2,
+        "late_season": ini + dev + mid + late // 2,
+    }[stage]
+
+
 def crop_coefficient(params: CropParams, days_after_planting: int) -> float:
     """Kc for a given day after planting (FAO-56 eq. 66)."""
     d = max(0, days_after_planting)

@@ -84,6 +84,14 @@ T: dict[str, dict[str, str]] = {
         "ar": "لا توجد قياسات لحرارة الهواء خلال آخر 24 ساعة: تم تقدير ET0 بقيمة افتراضية.",
         "en": "No air temperature data in the last 24 h; ET0 estimated from a default value.",
     },
+    "outdoor_et0": {
+        "fr": "Pas de température de l’air dans la serre : ET0 estimée depuis la météo extérieure "
+              "({outdoor:.2f} mm/jour) × facteur serre {factor:.2f} = {et0:.2f} mm/jour.",
+        "ar": "لا توجد حرارة هواء داخل البيت المحمي: تم تقدير ET0 من الطقس الخارجي "
+              "({outdoor:.2f} مم/يوم) × معامل البيت {factor:.2f} = {et0:.2f} مم/يوم.",
+        "en": "No greenhouse air temperature: ET0 estimated from outside weather ({outdoor:.2f} mm/day) "
+              "× greenhouse factor {factor:.2f} = {et0:.2f} mm/day.",
+    },
     "crop_stage": {
         "fr": "Stade {stage} (jour {day}), Kc {kc:.2f} → ETc {etc:.2f} mm/jour.",
         "ar": "مرحلة {stage} (اليوم {day})، Kc {kc:.2f} ← ETc {etc:.2f} مم/يوم.",
@@ -270,6 +278,53 @@ T: dict[str, dict[str, str]] = {
         "ar": "لم يرسل الحساس {sensor} أي قياس منذ {since} (التوقيت العالمي).",
         "en": "Sensor {sensor} has not reported since {since} UTC.",
     },
+    "air_temperature_high": {
+        "fr": "Température de l’air {value:.1f} °C, au-dessus de la limite de {limit:.1f} °C fixée pour la serre "
+              "(sur les {minutes:.0f} dernières minutes) : aérer ou ombrer.",
+        "ar": "حرارة الهواء {value:.1f} °م، أعلى من الحد {limit:.1f} °م المحدد للبيت المحمي "
+              "(خلال آخر {minutes:.0f} دقيقة): يجب التهوية أو التظليل.",
+        "en": "Air temperature {value:.1f} °C is above the {limit:.1f} °C limit set for this greenhouse "
+              "(over the last {minutes:.0f} minutes): ventilate or shade.",
+    },
+    "air_temperature_low": {
+        "fr": "Température de l’air {value:.1f} °C, sous la limite de {limit:.1f} °C fixée pour la serre "
+              "(sur les {minutes:.0f} dernières minutes) : risque de froid pour la culture.",
+        "ar": "حرارة الهواء {value:.1f} °م، أقل من الحد {limit:.1f} °م المحدد للبيت المحمي "
+              "(خلال آخر {minutes:.0f} دقيقة): خطر البرد على المحصول.",
+        "en": "Air temperature {value:.1f} °C is below the {limit:.1f} °C limit set for this greenhouse "
+              "(over the last {minutes:.0f} minutes): cold risk for the crop.",
+    },
+    "soil_moisture_low": {
+        "fr": "Humidité racinaire {value:.1f} %, sous le seuil de stress de {limit:.1f} % calculé pour la zone : "
+              "la culture manque d’eau.",
+        "ar": "رطوبة الجذور {value:.1f}%، أقل من عتبة الإجهاد {limit:.1f}% المحسوبة للمنطقة: المحصول يحتاج إلى الماء.",
+        "en": "Root-zone moisture {value:.1f}% is below the zone's calculated stress threshold of {limit:.1f}%: "
+              "the crop is short of water.",
+    },
+    "soil_moisture_high": {
+        "fr": "Humidité racinaire {value:.1f} %, au-dessus de la capacité au champ ({limit:.1f} %) depuis plusieurs "
+              "mesures : excès d’eau, risque d’asphyxie racinaire et de lessivage des engrais.",
+        "ar": "رطوبة الجذور {value:.1f}%، أعلى من السعة الحقلية ({limit:.1f}%) لعدة قياسات: "
+              "فائض ماء وخطر اختناق الجذور وغسل الأسمدة.",
+        "en": "Root-zone moisture {value:.1f}% has stayed above field capacity ({limit:.1f}%): too much water, "
+              "risk of root asphyxia and fertiliser leaching.",
+    },
+    # errors
+    "farm_paused": {
+        "fr": "La ferme est en arrêt d’urgence depuis {since} : reprenez l’activité avant d’irriguer.",
+        "ar": "الضيعة في توقف طارئ منذ {since}: استأنف النشاط قبل السقي.",
+        "en": "The farm has been in emergency stop since {since}: resume it before irrigating.",
+    },
+    "plan_limit": {
+        "fr": "L’abonnement « {plan} » permet {limit} zones ; {used} sont déjà configurées.",
+        "ar": "الاشتراك «{plan}» يسمح بـ {limit} مناطق؛ {used} مهيأة بالفعل.",
+        "en": "The '{plan}' plan allows {limit} zones; {used} are already configured.",
+    },
+    "cycle_open": {
+        "fr": "La zone a déjà un cycle de culture en cours : clôturez-le d’abord.",
+        "ar": "للمنطقة دورة زراعية جارية: أغلقها أولاً.",
+        "en": "The zone already has an open crop cycle: close it first.",
+    },
     # notifications
     "notify_alert": {
         "fr": "[OEPP] {severity} · {place} : {message}\n{url}",
@@ -280,6 +335,16 @@ T: dict[str, dict[str, str]] = {
         "fr": "[OEPP] {place} : irrigation proposée, {volume:.0f} L en {duration:.0f} min. Valider : {url}",
         "ar": "[OEPP] {place}: سقي مقترح، {volume:.0f} لتر خلال {duration:.0f} دقيقة. للموافقة: {url}",
         "en": "[OEPP] {place}: irrigation proposed, {volume:.0f} L over {duration:.0f} min. Approve: {url}",
+    },
+    "notify_irrigation_done": {
+        "fr": "[OEPP] {place} : irrigation terminée, {volume:.0f} L en {duration:.0f} min.",
+        "ar": "[OEPP] {place}: انتهى السقي، {volume:.0f} لتر خلال {duration:.0f} دقيقة.",
+        "en": "[OEPP] {place}: irrigation finished, {volume:.0f} L in {duration:.0f} min.",
+    },
+    "notify_emergency_stop": {
+        "fr": "[OEPP] {farm} : ARRÊT D’URGENCE déclenché par {by}. Toutes les vannes ont reçu l’ordre de fermeture.",
+        "ar": "[OEPP] {farm}: تم تفعيل التوقف الطارئ من طرف {by}. أُرسل أمر الإغلاق إلى جميع الصمامات.",
+        "en": "[OEPP] {farm}: EMERGENCY STOP by {by}. All valves were ordered to close.",
     },
     "notify_test": {
         "fr": "[OEPP] Message de test : vos alertes arriveront sur ce numéro.",

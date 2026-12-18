@@ -239,6 +239,32 @@ def notify_approval(session: Session, zone: Zone, rec: Recommendation) -> list[N
     return out
 
 
+def notify_irrigation_done(session: Session, zone: Zone, event) -> list[Notification]:
+    """Tell the members who asked for it that an irrigation finished, with the volume applied."""
+    volume = event.actual_volume_l if event.actual_volume_l is not None else (event.planned_volume_l or 0.0)
+    duration = event.planned_duration_min
+    if event.started_at and event.ended_at:
+        duration = (as_utc(event.ended_at) - as_utc(event.started_at)).total_seconds() / 60
+    out = []
+    for user in _recipients(session, zone.greenhouse.farm_id):
+        if not user.notify_irrigation_done:
+            continue
+        body = render({"code": "notify_irrigation_done", "params": {
+            "place": _place(zone, None), "volume": float(volume), "duration": float(duration),
+        }}, user.language)
+        out += _queue(session, user, f"irrigation:{event.id}", body)
+    return out
+
+
+def notify_emergency_stop(session: Session, farm, by: str) -> list[Notification]:
+    """Every member with a phone is told, whatever their preferences: valves were ordered shut."""
+    out = []
+    for user in _recipients(session, farm.id):
+        body = render({"code": "notify_emergency_stop", "params": {"farm": farm.name, "by": by}}, user.language)
+        out += _queue(session, user, f"emergency:{farm.id}", body, rate_limited=False)
+    return out
+
+
 def notify_test(session: Session, user: User) -> list[Notification]:
     body = render({"code": "notify_test", "params": {}}, user.language)
     return _queue(session, user, "test", body, rate_limited=False)

@@ -13,8 +13,8 @@ import time
 
 from .config import settings
 from .db import SessionLocal, init_db
-from .mqtt import StateMessage, TelemetryMessage, connect_publisher, parse_message
-from .services import automation, engine, ingest, notifications
+from .mqtt import StateMessage, StatusMessage, TelemetryMessage, connect_publisher, parse_message
+from .services import automation, devices, engine, ingest, notifications, weather
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("worker")
@@ -28,8 +28,8 @@ def _on_connect(client, userdata, flags, reason_code, properties):
         log.error("MQTT connection failed: %s", reason_code)
         return
     p = settings.mqtt_prefix
-    client.subscribe([(f"{p}/+/telemetry", 1), (f"{p}/+/actuator/+/state", 1)])
-    log.info("MQTT connected, subscribed to %s/+/telemetry and actuator states", p)
+    client.subscribe([(f"{p}/+/telemetry", 1), (f"{p}/+/actuator/+/state", 1), (f"{p}/+/status", 1)])
+    log.info("MQTT connected, subscribed to %s/+/telemetry, status and actuator states", p)
 
 
 def _on_message(client, userdata, msg):
@@ -50,15 +50,23 @@ def drain_inbox(max_items: int = 2000) -> int:
             break
     if not batch:
         return 0
-    readings = [r for m in batch if isinstance(m, TelemetryMessage) for r in m.readings]
     with SessionLocal() as session:
-        if readings:
-            res = ingest.ingest(session, readings)
-            if res.rejected:
-                log.warning("%d readings rejected, e.g. %s", len(res.rejected), res.rejected[:3])
+        # Telemetry is ingested per device so rejections are logged against its farm.
+        by_device: dict[str, list] = {}
+        for m in batch:
+            if isinstance(m, TelemetryMessage):
+                by_device.setdefault(m.device_id, []).extend(m.readings)
+        for device_id, readings in by_device.items():
+            if readings:
+                res = ingest.ingest(session, readings, farm_id=devices.farm_of_device_id(session, device_id),
+                                    device_id=device_id)
+                if res.rejected:
+                    log.warning("%s: %d readings rejected, e.g. %s", device_id, len(res.rejected), res.rejected[:3])
         for m in batch:
             if isinstance(m, StateMessage):
                 automation.handle_actuator_state(session, m.actuator_key, m.payload)
+            elif isinstance(m, StatusMessage):
+                devices.heartbeat(session, m.device_id, m.payload)
         session.commit()
     return len(batch)
 
@@ -69,6 +77,13 @@ def send_notifications() -> None:
         session.commit()
     if any(stats.values()):
         log.info("notifications: %s", stats)
+
+
+def refresh_weather() -> None:
+    with SessionLocal() as session:
+        stats = weather.refresh_all(session)
+        session.commit()
+    log.info("weather: %s", stats)
 
 
 def run_engine_cycle() -> None:
@@ -96,12 +111,16 @@ def main() -> None:
 
     next_cycle = time.monotonic() + 10  # let telemetry arrive first
     next_notify = time.monotonic()
+    next_weather = time.monotonic() + 5
     while running:
         try:
             drain_inbox()
             if time.monotonic() >= next_cycle:
                 run_engine_cycle()
                 next_cycle = time.monotonic() + settings.engine_interval_s
+            if settings.weather_enabled and time.monotonic() >= next_weather:
+                next_weather = time.monotonic() + 3600
+                refresh_weather()
             if time.monotonic() >= next_notify:
                 send_notifications()
                 next_notify = time.monotonic() + 5
