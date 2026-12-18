@@ -29,7 +29,7 @@ class Settings:
     # Interval of the worker loop that computes recommendations and runs auto mode.
     engine_interval_s: int = int(os.getenv("ENGINE_INTERVAL_S", "300"))
     # Public URL of the dashboard, used in links inside SMS / WhatsApp messages.
-    public_url: str = os.getenv("PUBLIC_URL", "http://localhost:8080")
+    public_url: str = os.getenv("PUBLIC_URL", "http://localhost:8090")
 
     # ---- notifications: console (log only) | twilio | whatsapp_cloud --------
     sms_provider: str = os.getenv("SMS_PROVIDER", "console")

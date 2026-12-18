@@ -5,7 +5,7 @@
 #define WIFI_PASSWORD  "change-me"
 
 #define MQTT_HOST      "192.168.1.10"
-#define MQTT_PORT      1883
+#define MQTT_PORT      1884   // docker compose publishes the broker on 1884 (MQTT_HOST_PORT)
 #define MQTT_USER      ""
 #define MQTT_PASSWORD  ""
 #define MQTT_PREFIX    "oepp"

@@ -31,7 +31,7 @@ cp .env.example .env          # then change every value marked CHANGE
 docker compose --profile demo up --build
 ```
 
-Open <http://localhost:8080> and sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`
+Open <http://localhost:8090> and sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`
 (`admin@oepp.local` / `demo-password-change-me` if you skipped the copy). The `demo` profile creates a demo farm: one greenhouse with
 three tomato zones planted on different dates. It also starts a simulator that replays 48 h
 of history and then publishes live readings over MQTT every 15 s. Without `--profile demo`
@@ -41,7 +41,9 @@ you get an empty platform ready for real devices; create the first administrator
 docker compose run --rm backend python -m app.manage create-user you@example.ma "Your Name" --admin
 ```
 
-The API documentation is at <http://localhost:8000/docs>.
+The API documentation is at <http://localhost:8010/docs>; controllers reach the broker on
+port 1884. If one of these ports (8090, 8010, 1884) is already used on your computer, change
+`WEB_HOST_PORT`, `API_HOST_PORT` or `MQTT_HOST_PORT` in `.env`.
 
 ### Without Docker (development)
 
