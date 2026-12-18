@@ -7,16 +7,21 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .api import dashboard, devices, hierarchy, irrigation
-from .config import settings
+from .api import accounts, dashboard, devices, exports, hierarchy, irrigation
+from .config import DEV_SECRET, settings
 from .db import init_db
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("api")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    if not os.getenv("SECRET_KEY"):
+        log.warning("SECRET_KEY is not set: a random key is used and every session ends when the API restarts")
+    elif settings.secret_key == DEV_SECRET:
+        log.warning("SECRET_KEY is the public development value: set your own before going to production")
     client = None
     if settings.mqtt_host:
         # The API publishes valve commands (approvals, manual irrigation) directly.
@@ -31,7 +36,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Smart Irrigation Intelligence Platform",
-    version="0.1.0",
+    version="0.2.0",
     description="IoT monitoring, FAO-56 irrigation recommendations, anomaly detection and valve automation "
     "for greenhouse crops.",
     lifespan=lifespan,
@@ -42,7 +47,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-for module in (hierarchy, devices, irrigation, dashboard):
+for module in (accounts, hierarchy, devices, irrigation, dashboard, exports):
     app.include_router(module.router)
 
 

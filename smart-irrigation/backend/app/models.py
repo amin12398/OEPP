@@ -240,3 +240,79 @@ class DeviceCommand(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     delivered_via: Mapped[str | None] = mapped_column(String(10))  # mqtt | http
+
+
+# ---- accounts, access and notifications ------------------------------------
+
+class User(Base):
+    __tablename__ = "users"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True)  # stored lower-case
+    name: Mapped[str] = mapped_column(String(120))
+    password_hash: Mapped[str] = mapped_column(String(255))
+    # Platform staff (installers, agronomists): see and manage every farm.
+    is_admin: Mapped[bool] = mapped_column(Boolean, default=False)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    language: Mapped[str] = mapped_column(String(5), default="fr")  # fr | ar | en
+    phone: Mapped[str | None] = mapped_column(String(20))  # E.164, e.g. +212612345678
+    # Channels used for alerts: subset of ["sms", "whatsapp"].
+    notify_channels: Mapped[list] = mapped_column(JSON, default=list)
+    notify_min_severity: Mapped[str] = mapped_column(String(10), default="critical")  # info | warning | critical
+    # Also message the user when an irrigation waits for approval.
+    notify_approvals: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Incremented on password change or "log out everywhere": invalidates issued tokens.
+    token_version: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    memberships: Mapped[list[FarmMember]] = relationship(back_populates="user", cascade="all, delete-orphan")
+
+
+class FarmMember(Base):
+    """Access of a user to a farm. owner: everything incl. team; manager: operate and configure; viewer: read."""
+
+    __tablename__ = "farm_members"
+    farm_id: Mapped[int] = mapped_column(ForeignKey("farms.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True)
+    role: Mapped[str] = mapped_column(String(10), default="viewer")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    user: Mapped[User] = relationship(back_populates="memberships")
+    farm: Mapped[Farm] = relationship()
+
+
+class DeviceKey(Base):
+    """Credential of a farm's controllers and gateways (HTTP ingestion, valve states, command polling)."""
+
+    __tablename__ = "device_keys"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    farm_id: Mapped[int] = mapped_column(ForeignKey("farms.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    key_hash: Mapped[str] = mapped_column(String(64), unique=True)  # sha256 of the key; the key itself is never stored
+    prefix: Mapped[str] = mapped_column(String(16))  # first characters, to recognise a key in lists
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Notification(Base):
+    """Outbox of SMS / WhatsApp messages, sent by the worker."""
+
+    __tablename__ = "notifications"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    alert_id: Mapped[int | None] = mapped_column(ForeignKey("alerts.id", ondelete="SET NULL"), index=True)
+    recommendation_id: Mapped[int | None] = mapped_column(ForeignKey("recommendations.id", ondelete="SET NULL"))
+    # What the message is about, to avoid repeats: "alert:12", "approval:zone:3", "test".
+    topic: Mapped[str] = mapped_column(String(60), default="", index=True)
+    channel: Mapped[str] = mapped_column(String(10))  # sms | whatsapp
+    to: Mapped[str] = mapped_column(String(20))
+    body: Mapped[str] = mapped_column(Text)
+    # pending | sent | failed | skipped (rate limit)
+    status: Mapped[str] = mapped_column(String(10), default="pending", index=True)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    error: Mapped[str | None] = mapped_column(Text)
+    provider_id: Mapped[str | None] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

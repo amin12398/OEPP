@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { RecommendationSummary } from "../api";
 import { fmt } from "../format";
+import { LANGS, useI18n, type Lang } from "../i18n";
 
 type Tone = "good" | "warning" | "serious" | "critical" | "info";
 const ICON: Record<Tone, string> = { good: "✓", warning: "!", serious: "▲", critical: "✕", info: "i" };
@@ -17,28 +18,27 @@ export function Status({ tone, children }: { tone: Tone; children: ReactNode }) 
 }
 
 export function UrgencyStatus({ rec }: { rec: Pick<RecommendationSummary, "urgency" | "hours_until_irrigation"> | null }) {
-  if (!rec) return <Status tone="info">No recommendation yet</Status>;
+  const { t } = useI18n();
+  if (!rec) return <Status tone="info">{t("urgency.none")}</Status>;
+  const h = fmt(rec.hours_until_irrigation, 0);
   switch (rec.urgency) {
     case "critical":
-      return <Status tone="critical">Water stress — irrigate</Status>;
+      return <Status tone="critical">{t("urgency.critical")}</Status>;
     case "now":
-      return <Status tone="serious">Irrigate now</Status>;
+      return <Status tone="serious">{t("urgency.now")}</Status>;
     case "soon":
-      return <Status tone="warning">Irrigate in ~{fmt(rec.hours_until_irrigation, 0)} h</Status>;
+      return <Status tone="warning">{t("urgency.soon", { h })}</Status>;
     case "hold":
-      return <Status tone="warning">On hold — check system</Status>;
+      return <Status tone="warning">{t("urgency.hold")}</Status>;
     default:
-      return (
-        <Status tone="good">
-          Well watered{rec.hours_until_irrigation != null ? ` · next in ~${fmt(rec.hours_until_irrigation, 0)} h` : ""}
-        </Status>
-      );
+      return <Status tone="good">{rec.hours_until_irrigation != null ? t("urgency.goodNext", { h }) : t("urgency.good")}</Status>;
   }
 }
 
 export function SeverityStatus({ severity }: { severity: "info" | "warning" | "critical" }) {
+  const { tc } = useI18n();
   const tone: Tone = severity === "critical" ? "critical" : severity === "warning" ? "warning" : "info";
-  return <Status tone={tone}>{severity}</Status>;
+  return <Status tone={tone}>{tc("severity", severity)}</Status>;
 }
 
 export function Tile({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
@@ -55,6 +55,7 @@ export function Tile({ label, value, sub }: { label: string; value: ReactNode; s
 export function MoistureGauge({
   value, fc, wp, triggerPct,
 }: { value: number | null | undefined; fc: number; wp: number; triggerPct?: number }) {
+  const { t } = useI18n();
   const lo = Math.max(0, wp - 3);
   const hi = fc + 5;
   const pos = (v: number) => `${Math.min(100, Math.max(0, ((v - lo) / (hi - lo)) * 100))}%`;
@@ -67,17 +68,44 @@ export function MoistureGauge({
         aria-valuemin={lo}
         aria-valuemax={hi}
         aria-valuenow={value ?? undefined}
-        aria-label="Soil moisture"
+        aria-label={t("gauge.label")}
       >
         {value != null && <div className="fill" style={{ width: pos(value) }} />}
-        <div className="mark" style={{ left: pos(fc) }} title={`Field capacity ${fc}%`} />
-        {trigger != null && <div className="mark" style={{ left: pos(trigger) }} title={`Irrigation trigger ${trigger.toFixed(1)}%`} />}
+        <div className="mark" style={{ insetInlineStart: pos(fc) }} title={t("gauge.fcTitle", { v: fmt(fc, 0) })} />
+        {trigger != null && (
+          <div className="mark" style={{ insetInlineStart: pos(trigger) }} title={t("gauge.triggerTitle", { v: fmt(trigger, 1) })} />
+        )}
       </div>
       <div className="gauge-legend">
-        <span>WP {wp}%</span>
-        {trigger != null && <span>trigger {trigger.toFixed(1)}%</span>}
-        <span>FC {fc}%</span>
+        <span>{t("gauge.wp", { v: fmt(wp, 0) })}</span>
+        {trigger != null && <span>{t("gauge.trigger", { v: fmt(trigger, 1) })}</span>}
+        <span>{t("gauge.fc", { v: fmt(fc, 0) })}</span>
       </div>
     </div>
+  );
+}
+
+export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
+  const { lang, setLang, t } = useI18n();
+  return (
+    <div className="segmented lang-switch" role="group" aria-label={t("nav.language")}>
+      {LANGS.map((l) => (
+        <button key={l.code} type="button" className={lang === l.code ? "on" : ""} lang={l.code}
+          onClick={() => setLang(l.code as Lang)}>
+          {compact ? l.code.toUpperCase() : l.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Labelled form control. */
+export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+  return (
+    <label className="field">
+      <span>{label}</span>
+      {children}
+      {hint && <small className="muted">{hint}</small>}
+    </label>
   );
 }

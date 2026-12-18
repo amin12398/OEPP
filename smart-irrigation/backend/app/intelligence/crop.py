@@ -65,6 +65,15 @@ DEFAULT_CROPS: dict[str, CropParams] = {
         depletion_fraction=0.3,
         ec_threshold_ds_m=1.5, ec_slope_pct_per_ds_m=14.0,
     ),
+    # Day-neutral strawberry under tunnels, planted in October and picked until May.
+    "strawberry": CropParams(
+        name="strawberry",
+        kc_ini=0.4, kc_mid=0.85, kc_end=0.75,
+        stage_ini_days=30, stage_dev_days=45, stage_mid_days=110, stage_late_days=45,
+        root_depth_min_m=0.1, root_depth_max_m=0.25,
+        depletion_fraction=0.2,
+        ec_threshold_ds_m=1.0, ec_slope_pct_per_ds_m=33.0,
+    ),
 }
 
 

@@ -14,7 +14,7 @@ import time
 from .config import settings
 from .db import SessionLocal, init_db
 from .mqtt import StateMessage, TelemetryMessage, connect_publisher, parse_message
-from .services import automation, engine, ingest
+from .services import automation, engine, ingest, notifications
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("worker")
@@ -63,6 +63,14 @@ def drain_inbox(max_items: int = 2000) -> int:
     return len(batch)
 
 
+def send_notifications() -> None:
+    with SessionLocal() as session:
+        stats = notifications.dispatch_pending(session)
+        session.commit()
+    if any(stats.values()):
+        log.info("notifications: %s", stats)
+
+
 def run_engine_cycle() -> None:
     with SessionLocal() as session:
         stats = engine.run_cycle(session)
@@ -87,12 +95,16 @@ def main() -> None:
     signal.signal(signal.SIGINT, stop)
 
     next_cycle = time.monotonic() + 10  # let telemetry arrive first
+    next_notify = time.monotonic()
     while running:
         try:
             drain_inbox()
             if time.monotonic() >= next_cycle:
                 run_engine_cycle()
                 next_cycle = time.monotonic() + settings.engine_interval_s
+            if time.monotonic() >= next_notify:
+                send_notifications()
+                next_notify = time.monotonic() + 5
         except Exception:  # keep the worker alive; errors are logged with traceback
             log.exception("worker iteration failed")
             time.sleep(5)

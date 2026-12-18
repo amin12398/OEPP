@@ -3,13 +3,24 @@
 #   docker compose --profile demo up --build       # + simulated greenhouse
 name: oepp-irrigation
 
+# Copy .env.example to .env and change the secrets before exposing the platform.
 x-backend-env: &backend-env
   DATABASE_URL: postgresql+psycopg://oepp:${POSTGRES_PASSWORD:-oepp-dev-password}@db:5432/irrigation
   MQTT_HOST: mqtt
   MQTT_PORT: "1883"
+  SECRET_KEY: ${SECRET_KEY:-dev-insecure-secret-change-me}
   API_TOKEN: ${API_TOKEN:-}
   CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+  PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
   ENGINE_INTERVAL_S: ${ENGINE_INTERVAL_S:-300}
+  SMS_PROVIDER: ${SMS_PROVIDER:-console}
+  WHATSAPP_PROVIDER: ${WHATSAPP_PROVIDER:-console}
+  TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+  TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+  TWILIO_FROM: ${TWILIO_FROM:-}
+  TWILIO_WHATSAPP_FROM: ${TWILIO_WHATSAPP_FROM:-}
+  WHATSAPP_CLOUD_TOKEN: ${WHATSAPP_CLOUD_TOKEN:-}
+  WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
 
 services:
   db:
@@ -64,7 +75,11 @@ services:
   seed:
     build: ./backend
     command: ["python", "-m", "app.seed"]
-    environment: *backend-env
+    environment:
+      <<: *backend-env
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@oepp.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-demo-password-change-me}
+      DEMO_DEVICE_KEY: ${DEMO_DEVICE_KEY:-dk_demo-key-change-me}
     depends_on:
       api: { condition: service_healthy }
     profiles: [demo]
@@ -74,7 +89,7 @@ services:
     build: ./simulator
     command: ["--api", "http://api:8000", "--mqtt-host", "mqtt", "--backfill-hours", "48", "--interval", "15"]
     environment:
-      API_TOKEN: ${API_TOKEN:-}
+      DEVICE_KEY: ${DEMO_DEVICE_KEY:-dk_demo-key-change-me}
     depends_on:
       seed: { condition: service_completed_successfully }
     profiles: [demo]

@@ -68,7 +68,8 @@ def check_hydraulics(w: HydraulicWindow) -> list[Finding]:
                 "high_flow", "critical",
                 f"Flow {mean_flow:.1f} L/min is {ratio:.0%} of the expected {w.expected_flow_lpm:.1f} L/min: "
                 "possible burst pipe, disconnected lateral or missing emitters.",
-                {"flow_lpm": round(mean_flow, 2), "expected_lpm": round(w.expected_flow_lpm, 2)},
+                {"flow_lpm": round(mean_flow, 2), "expected_lpm": round(w.expected_flow_lpm, 2),
+                 "ratio_pct": round(100 * ratio, 1)},
             ))
         elif _sustained(flows, lambda v: v < LOW_FLOW_RATIO * w.expected_flow_lpm):
             pressures = w.pressure_bar[-MIN_READINGS:]
@@ -78,14 +79,16 @@ def check_hydraulics(w: HydraulicWindow) -> list[Finding]:
                     "blocked_emitters", "warning",
                     f"Flow {mean_flow:.1f} L/min is only {ratio:.0%} of expected with normal pressure: "
                     "emitters or filters are probably clogged.",
-                    {"flow_lpm": round(mean_flow, 2), "expected_lpm": round(w.expected_flow_lpm, 2)},
+                    {"flow_lpm": round(mean_flow, 2), "expected_lpm": round(w.expected_flow_lpm, 2),
+                     "ratio_pct": round(100 * ratio, 1)},
                 ))
             else:
                 findings.append(Finding(
                     "low_flow", "warning",
                     f"Flow {mean_flow:.1f} L/min is only {ratio:.0%} of expected and pressure is low: "
                     "check the pump, main filter and supply.",
-                    {"flow_lpm": round(mean_flow, 2), "expected_lpm": round(w.expected_flow_lpm, 2)},
+                    {"flow_lpm": round(mean_flow, 2), "expected_lpm": round(w.expected_flow_lpm, 2),
+                     "ratio_pct": round(100 * ratio, 1)},
                 ))
 
     if w.valve_open:
@@ -95,14 +98,14 @@ def check_hydraulics(w: HydraulicWindow) -> list[Finding]:
                 "low_pressure", "warning",
                 f"Line pressure {statistics.fmean(p[-MIN_READINGS:]):.2f} bar is below the "
                 f"{w.pressure_min_bar:.2f} bar minimum: uneven distribution between emitters.",
-                {"pressure_bar": round(statistics.fmean(p[-MIN_READINGS:]), 2)},
+                {"pressure_bar": round(statistics.fmean(p[-MIN_READINGS:]), 2), "min_bar": w.pressure_min_bar},
             ))
         elif _sustained(p, lambda v: v > w.pressure_max_bar):
             findings.append(Finding(
                 "high_pressure", "critical",
                 f"Line pressure {statistics.fmean(p[-MIN_READINGS:]):.2f} bar exceeds the "
                 f"{w.pressure_max_bar:.2f} bar maximum: risk of bursting laterals or fittings.",
-                {"pressure_bar": round(statistics.fmean(p[-MIN_READINGS:]), 2)},
+                {"pressure_bar": round(statistics.fmean(p[-MIN_READINGS:]), 2), "max_bar": w.pressure_max_bar},
             ))
     return findings
 
@@ -114,7 +117,8 @@ def check_consumption(volume_today_l: float, daily_requirement_l: float) -> list
         "excess_consumption", "warning",
         f"{volume_today_l:.0f} L applied today, {volume_today_l / daily_requirement_l:.0%} of the "
         f"estimated crop requirement ({daily_requirement_l:.0f} L).",
-        {"volume_l": round(volume_today_l, 1), "requirement_l": round(daily_requirement_l, 1)},
+        {"volume_l": round(volume_today_l, 1), "requirement_l": round(daily_requirement_l, 1),
+         "ratio_pct": round(100 * volume_today_l / daily_requirement_l, 1)},
     )]
 
 
@@ -147,5 +151,5 @@ def check_sensor_flatline(sensor_label: str, values: list[float], min_points: in
     return [Finding(
         "sensor_stuck", "info",
         f"Sensor {sensor_label} has reported the same value ({values[-1]}) for its last {len(values)} readings.",
-        {"value": values[-1], "points": len(values)},
+        {"value": values[-1], "points": len(values), "sensor": sensor_label},
     )]

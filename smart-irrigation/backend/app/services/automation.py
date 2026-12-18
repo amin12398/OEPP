@@ -34,7 +34,15 @@ MAX_DURATION_MIN = 180
 
 
 class IrrigationError(Exception):
-    pass
+    """A refused irrigation command; `code` and `params` let the API word it in the user's language."""
+
+    def __init__(self, text: str, code: str = "", **params) -> None:
+        super().__init__(text)
+        self.code = code
+        self.params = params
+
+    def message(self) -> dict:
+        return {"code": self.code, "params": self.params, "text": str(self)}
 
 
 class CommandPublisher(Protocol):
@@ -113,7 +121,7 @@ def zone_valve(session: Session, zone: Zone) -> Actuator:
         select(Actuator).where(Actuator.zone_id == zone.id, Actuator.kind == "valve")
     ).first()
     if valve is None:
-        raise IrrigationError(f"Zone '{zone.name}' has no valve configured")
+        raise IrrigationError(f"Zone '{zone.name}' has no valve configured", "no_valve", zone=zone.name)
     return valve
 
 
@@ -130,9 +138,11 @@ def start_irrigation(
     if duration_min <= 0:
         raise IrrigationError("Duration must be positive")
     if duration_min > MAX_DURATION_MIN:
-        raise IrrigationError(f"Duration is limited to {MAX_DURATION_MIN} minutes per irrigation")
+        raise IrrigationError(
+            f"Duration is limited to {MAX_DURATION_MIN} minutes per irrigation", "duration_limit", max=MAX_DURATION_MIN
+        )
     if zone_state.active_irrigation(session, zone.id):
-        raise IrrigationError(f"Zone '{zone.name}' is already being irrigated")
+        raise IrrigationError(f"Zone '{zone.name}' is already being irrigated", "already_irrigating", zone=zone.name)
 
     system_flow_lph = zone.emitter_count * zone.emitter_flow_lph
     if planned_volume_l is None and system_flow_lph > 0:
@@ -144,7 +154,9 @@ def start_irrigation(
         if used + planned_volume_l > zone.max_daily_volume_l:
             raise IrrigationError(
                 f"Daily limit for '{zone.name}' would be exceeded "
-                f"({used:.0f} L used + {planned_volume_l:.0f} L > {zone.max_daily_volume_l:.0f} L)"
+                f"({used:.0f} L used + {planned_volume_l:.0f} L > {zone.max_daily_volume_l:.0f} L)",
+                "daily_limit", zone=zone.name, used=float(used), planned=float(planned_volume_l),
+                limit=float(zone.max_daily_volume_l),
             )
 
     valve = zone_valve(session, zone)
@@ -204,7 +216,13 @@ def handle_actuator_state(session: Session, actuator_key: str, payload: dict) ->
 
     event = None
     if payload.get("event_id") is not None:
-        event = session.get(IrrigationEvent, int(payload["event_id"]))
+        try:
+            event = session.get(IrrigationEvent, int(payload["event_id"]))
+        except (TypeError, ValueError):
+            event = None
+        if event is not None and event.zone_id != actuator.zone_id:
+            log.warning("state of %s refers to event %s of another zone; ignored", actuator_key, event.id)
+            event = None
     if event is None:
         event = zone_state.active_irrigation(session, actuator.zone_id)
     if event is None:

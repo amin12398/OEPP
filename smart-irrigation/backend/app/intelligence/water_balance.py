@@ -90,6 +90,9 @@ class Recommendation:
     vpd_kpa: float | None = None
     reasons: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    # Same messages as language-neutral {"code", "params"} entries, rendered in the reader's language by the API.
+    reason_codes: list[dict] = field(default_factory=list)
+    warning_codes: list[dict] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -120,9 +123,24 @@ def leaching_requirement(water_ec: float | None, ec_threshold: float) -> float:
     return max(0.0, min(0.3, water_ec / denom))
 
 
+def _rounded(params: dict) -> dict:
+    return {k: round(v, 3) if isinstance(v, float) else v for k, v in params.items()}
+
+
 def recommend(z: ZoneInputs) -> Recommendation:
     reasons: list[str] = []
     warnings: list[str] = []
+    reason_codes: list[dict] = []
+    warning_codes: list[dict] = []
+
+    def reason(code: str, text: str, **params) -> None:
+        reasons.append(text)
+        reason_codes.append({"code": code, "params": _rounded(params)})
+
+    def warn(code: str, text: str, **params) -> None:
+        warnings.append(text)
+        warning_codes.append({"code": code, "params": _rounded(params)})
+
     p = z.crop
 
     stage = growth_stage(p, z.days_after_planting)
@@ -142,16 +160,22 @@ def recommend(z: ZoneInputs) -> Recommendation:
         if z.climate.rh_mean is not None:
             t_ref = z.climate.t_mean if z.climate.t_mean is not None else (z.climate.t_min + z.climate.t_max) / 2
             vpd = vapour_pressure_deficit(t_ref, z.climate.rh_mean)
-        reasons.append(
-            f"Greenhouse air {z.climate.t_min:.1f}–{z.climate.t_max:.1f} °C over 24 h → ET0 {et0:.2f} mm/day."
+        reason(
+            "climate_et0",
+            f"Greenhouse air {z.climate.t_min:.1f}–{z.climate.t_max:.1f} °C over 24 h → ET0 {et0:.2f} mm/day.",
+            t_min=z.climate.t_min, t_max=z.climate.t_max, et0=et0,
         )
     else:
         # No climate data: assume a moderate greenhouse demand and say so.
         et0 = 3.0 * z.et_factor / 0.7
-        warnings.append("No air temperature data in the last 24 h; ET0 estimated from a default value.")
+        warn("no_climate", "No air temperature data in the last 24 h; ET0 estimated from a default value.")
 
     etc = et0 * kc
-    reasons.append(f"Crop stage {stage.replace('_', ' ')} (day {z.days_after_planting}), Kc {kc:.2f} → ETc {etc:.2f} mm/day.")
+    reason(
+        "crop_stage",
+        f"Crop stage {stage.replace('_', ' ')} (day {z.days_after_planting}), Kc {kc:.2f} → ETc {etc:.2f} mm/day.",
+        stage=stage, day=z.days_after_planting, kc=kc, etc=etc,
+    )
 
     taw = 1000 * max(0.0, z.field_capacity - z.wilting_point) * zr
     p_adj = adjusted_depletion_fraction(p.depletion_fraction, etc)
@@ -168,21 +192,24 @@ def recommend(z: ZoneInputs) -> Recommendation:
         theta = z.soil_moisture_pct / 100
         depletion = max(0.0, 1000 * (z.field_capacity - theta) * zr)
         if theta > z.field_capacity + 0.02:
-            warnings.append(
+            warn(
+                "above_fc",
                 f"Soil moisture {z.soil_moisture_pct:.1f}% is above field capacity "
-                f"({z.field_capacity * 100:.0f}%): risk of waterlogging and nutrient leaching."
+                f"({z.field_capacity * 100:.0f}%): risk of waterlogging and nutrient leaching.",
+                moisture=z.soil_moisture_pct, fc=z.field_capacity * 100,
             )
-        reasons.append(
+        reason(
+            "root_zone",
             f"Root zone at {z.soil_moisture_pct:.1f}% moisture (field capacity {z.field_capacity * 100:.0f}%, "
-            f"wilting point {z.wilting_point * 100:.0f}%) → depletion {depletion:.1f} of {taw:.1f} mm available."
+            f"wilting point {z.wilting_point * 100:.0f}%) → depletion {depletion:.1f} of {taw:.1f} mm available.",
+            moisture=z.soil_moisture_pct, fc=z.field_capacity * 100, wp=z.wilting_point * 100,
+            depletion=depletion, taw=taw,
         )
     else:
         confidence = "low"
         hours = z.hours_since_last_irrigation if z.hours_since_last_irrigation is not None else 24.0
         depletion = min(taw, depletion_rate_mm_h * hours)
-        warnings.append(
-            "No recent soil-moisture reading: depletion estimated from ETc since the last irrigation."
-        )
+        warn("no_moisture", "No recent soil-moisture reading: depletion estimated from ETc since the last irrigation.")
 
     if z.climate is None and confidence == "high":
         confidence = "medium"
@@ -192,12 +219,15 @@ def recommend(z: ZoneInputs) -> Recommendation:
 
     if depletion >= raw:
         urgency = "critical"
-        reasons.append(f"Depletion has passed the stress threshold (RAW {raw:.1f} mm): crop is water-stressed.")
+        reason("stress", f"Depletion has passed the stress threshold (RAW {raw:.1f} mm): crop is water-stressed.",
+               raw=raw)
     elif depletion >= trigger:
         urgency = "now"
-        reasons.append(
+        reason(
+            "trigger_reached",
             f"Depletion reached the irrigation trigger ({trigger:.1f} mm, {100 * trigger / taw:.0f}% of available water): "
-            "irrigate now."
+            "irrigate now.",
+            trigger=trigger, trigger_pct=100 * trigger / taw,
         )
     else:
         urgency = "none"
@@ -207,7 +237,8 @@ def recommend(z: ZoneInputs) -> Recommendation:
         hours_until = (trigger - depletion) / depletion_rate_mm_h
         if hours_until <= 6:
             urgency = "soon"
-        reasons.append(f"At the current demand the irrigation threshold is reached in about {hours_until:.1f} h.")
+        reason("hours_until", f"At the current demand the irrigation threshold is reached in about {hours_until:.1f} h.",
+               hours=hours_until)
 
     # Guard against repeated irrigation when the sensors do not respond.
     if (
@@ -221,9 +252,10 @@ def recommend(z: ZoneInputs) -> Recommendation:
         )
         # Only judge irrigations big enough to move the sensors noticeably.
         if rise is not None and expected >= 1.0 and rise < 0.3 * expected:
-            warnings.append(
+            warn(
+                "hold_no_response",
                 "Zone was irrigated less than an hour ago but soil moisture did not rise: "
-                "check emitters, valve and sensor placement before irrigating again."
+                "check emitters, valve and sensor placement before irrigating again.",
             )
             urgency = "hold"
 
@@ -233,13 +265,16 @@ def recommend(z: ZoneInputs) -> Recommendation:
     if z.soil_ec_ds_m is not None and z.soil_ec_ds_m > p.ec_threshold_ds_m:
         loss = p.ec_slope_pct_per_ds_m * (z.soil_ec_ds_m - p.ec_threshold_ds_m)
         lr = max(lr, 0.2)
-        warnings.append(
+        warn(
+            "ec_high",
             f"Root-zone EC {z.soil_ec_ds_m:.2f} dS/m exceeds the {p.name} threshold of "
             f"{p.ec_threshold_ds_m} dS/m (≈{min(loss, 100):.0f}% potential yield loss): "
-            f"leaching fraction raised to {lr:.0%}."
+            f"leaching fraction raised to {lr:.0%}.",
+            ec=z.soil_ec_ds_m, crop=p.name, threshold=float(p.ec_threshold_ds_m), loss=float(min(loss, 100)),
+            lr_pct=100 * lr,
         )
     if lr > 0:
-        reasons.append(f"Leaching fraction {lr:.0%} added to control salts.")
+        reason("leaching", f"Leaching fraction {lr:.0%} added to control salts.", lr_pct=100 * lr)
 
     eff = max(0.3, min(1.0, z.application_efficiency))
     net = depletion if should_irrigate else 0.0
@@ -254,17 +289,21 @@ def recommend(z: ZoneInputs) -> Recommendation:
     daily_req = etc * z.area_m2 / (eff * (1 - lr)) if etc > 0 else 0.0
 
     if should_irrigate:
-        reasons.append(
+        reason(
+            "apply",
             f"Apply {gross:.1f} mm ({total_volume:.0f} L) — about {total_duration:.0f} min at "
-            f"{system_flow_lph:.0f} L/h system flow."
+            f"{system_flow_lph:.0f} L/h system flow.",
+            gross=gross, volume=total_volume, duration=total_duration, flow=float(system_flow_lph),
         )
         if pulses > 1:
-            reasons.append(
+            reason(
+                "pulses",
                 f"Split into {pulses} pulses of {duration:.0f} min ({volume:.0f} L) so water stays in the "
-                "root zone instead of draining below it; the next pulse is proposed once this one has soaked in."
+                "root zone instead of draining below it; the next pulse is proposed once this one has soaked in.",
+                pulses=pulses, duration=duration, volume=volume,
             )
     if system_flow_lph <= 0:
-        warnings.append("Zone has no emitter flow configured: irrigation duration cannot be computed.")
+        warn("no_emitter_flow", "Zone has no emitter flow configured: irrigation duration cannot be computed.")
 
     return Recommendation(
         stage=stage,
@@ -291,4 +330,6 @@ def recommend(z: ZoneInputs) -> Recommendation:
         vpd_kpa=round(vpd, 2) if vpd is not None else None,
         reasons=reasons,
         warnings=warnings,
+        reason_codes=reason_codes,
+        warning_codes=warning_codes,
     )

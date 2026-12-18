@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from ..db import utcnow
 from ..models import DeviceCommand, Greenhouse, Schedule, Zone
-from . import automation, monitoring, recommendations, zone_state
+from . import automation, monitoring, notifications, recommendations, zone_state
 
 log = logging.getLogger(__name__)
 
@@ -32,7 +32,12 @@ def run_auto_mode(session: Session, zone: Zone, rec) -> None:
         rec.decided_by = "auto"
         log.info("auto irrigation zone=%s %.0f L %.1f min", zone.id, rec.volume_l, rec.duration_min)
     except automation.IrrigationError as e:
-        rec.details = {**rec.details, "warnings": [*rec.details.get("warnings", []), f"Auto mode: {e}"]}
+        d = rec.details or {}
+        rec.details = {
+            **d,
+            "warnings": [*d.get("warnings", []), f"Auto mode: {e}"],
+            "warning_codes": [*d.get("warning_codes", []), {"code": "auto_failed", "params": {"error": e.message()}}],
+        }
         log.warning("auto irrigation refused zone=%s: %s", zone.id, e)
 
 
@@ -86,6 +91,7 @@ def run_cycle(session: Session) -> dict:
             rec = recommendations.compute(session, zone)
             stats["recommendations"] += 1
             run_auto_mode(session, zone, rec)
+            notifications.notify_approval(session, zone, rec)
         monitoring.check_zone_hydraulics(session, zone)
         monitoring.check_consumption(session, zone)
         monitoring.check_irrigation_responses(session, zone)

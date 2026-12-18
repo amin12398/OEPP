@@ -30,7 +30,7 @@ def test_health_and_hierarchy(client):
     farms = client.get("/api/farms").json()
     assert len(farms) == 1
     assert len(client.get("/api/zones").json()) == 3
-    assert {p["crop"] for p in client.get("/api/crop-profiles").json()} == {"tomato", "cucumber", "pepper"}
+    assert {p["crop"] for p in client.get("/api/crop-profiles").json()} == {"tomato", "cucumber", "pepper", "strawberry"}
 
 
 def test_ingest_validation(client):
@@ -171,12 +171,12 @@ def test_engine_cycle_auto_mode(client, seeded):
     assert all(client.get(f"/api/zones/{o['id']}/events").json() == [] for o in others)
 
 
-def test_api_token(client, monkeypatch):
+def test_service_token(anon, monkeypatch):
     from app import config
     from app.api import deps
 
     monkeypatch.setattr(deps, "settings", config.Settings(api_token="s3cret"))
-    assert client.post("/api/farms", json={"name": "X"}).status_code == 401
-    ok = client.post("/api/farms", json={"name": "X"}, headers={"Authorization": "Bearer s3cret"})
+    assert anon.get("/api/farms").status_code == 401
+    assert anon.post("/api/farms", json={"name": "X"}, headers={"Authorization": "Bearer wrong"}).status_code == 401
+    ok = anon.post("/api/farms", json={"name": "X"}, headers={"Authorization": "Bearer s3cret"})
     assert ok.status_code == 201
-    assert client.get("/api/farms").status_code == 200  # reads stay open

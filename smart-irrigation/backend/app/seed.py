@@ -2,10 +2,18 @@
 
 Usage: ``python -m app.seed`` (idempotent: does nothing if a farm already exists).
 The sensor and valve keys match those used by ``simulator/simulate.py``.
+
+Accounts created with the demo farm (values from the environment, or
+generated and printed once):
+
+* ``ADMIN_EMAIL`` / ``ADMIN_PASSWORD``: platform administrator, owner of the farm;
+* ``DEMO_DEVICE_KEY``: device key used by the simulator (``dk_…``).
 """
 
 from __future__ import annotations
 
+import os
+import secrets
 from datetime import date
 
 from sqlalchemy import select
@@ -14,7 +22,11 @@ from sqlalchemy.orm import Session
 from .db import SessionLocal, init_db
 from .intelligence.crop import DEFAULT_CROPS
 from .intelligence.validation import unit_for
-from .models import Actuator, CropProfile, Farm, Greenhouse, Plant, Schedule, Sensor, Zone
+from .db import utcnow
+from .models import (
+    Actuator, CropProfile, DeviceKey, Farm, FarmMember, Greenhouse, Plant, Schedule, Sensor, User, Zone,
+)
+from .security import DEVICE_KEY_PREFIX, device_key_hash, hash_password
 
 DEMO_ZONES = [
     # name, planting date, automation mode
@@ -43,6 +55,32 @@ def seed_crop_profiles(session: Session) -> dict[str, CropProfile]:
         profiles[name] = p
     session.flush()
     return profiles
+
+
+def seed_accounts(session: Session, farm: Farm) -> dict[str, str]:
+    """Administrator (owner of the demo farm) and the simulator's device key. Returns generated secrets."""
+    generated: dict[str, str] = {}
+    email = os.getenv("ADMIN_EMAIL", "admin@oepp.local").strip().lower()
+    admin = session.scalars(select(User).where(User.email == email)).first()
+    if admin is None:
+        password = os.getenv("ADMIN_PASSWORD") or secrets.token_urlsafe(12)
+        if not os.getenv("ADMIN_PASSWORD"):
+            generated["ADMIN_PASSWORD"] = password
+        admin = User(email=email, name="Administrateur", password_hash=hash_password(password), is_admin=True,
+                     language="fr", notify_channels=[], created_at=utcnow())
+        session.add(admin)
+        session.flush()
+    session.add(FarmMember(farm_id=farm.id, user_id=admin.id, role="owner", created_at=utcnow()))
+    key = os.getenv("DEMO_DEVICE_KEY") or DEVICE_KEY_PREFIX + secrets.token_urlsafe(24)
+    if not os.getenv("DEMO_DEVICE_KEY"):
+        generated["DEMO_DEVICE_KEY"] = key
+    if not key.startswith(DEVICE_KEY_PREFIX):
+        raise SystemExit(f"DEMO_DEVICE_KEY must start with '{DEVICE_KEY_PREFIX}'")
+    if session.scalars(select(DeviceKey).where(DeviceKey.key_hash == device_key_hash(key))).first() is None:
+        session.add(DeviceKey(farm_id=farm.id, name="Simulator / demo controllers", key_hash=device_key_hash(key),
+                              prefix=key[:10], created_at=utcnow()))
+    session.flush()
+    return generated
 
 
 def seed_demo(session: Session) -> Farm | None:
@@ -100,8 +138,15 @@ def main() -> None:
     init_db()
     with SessionLocal() as session:
         farm = seed_demo(session)
+        generated = seed_accounts(session, farm) if farm else {}
         session.commit()
-    print("Demo farm created." if farm else "Database already has a farm: crop profiles checked, nothing else changed.")
+    if not farm:
+        print("Database already has a farm: crop profiles checked, nothing else changed.")
+        return
+    print(f"Demo farm created. Administrator: {os.getenv('ADMIN_EMAIL', 'admin@oepp.local')}")
+    for name, value in generated.items():
+        # Printed once so the operator can log in / start the simulator; not stored in clear anywhere.
+        print(f"  {name}={value}")
 
 
 if __name__ == "__main__":

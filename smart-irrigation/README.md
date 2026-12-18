@@ -3,8 +3,10 @@
 IoT platform that monitors commercial greenhouses, works out each irrigation zone's water
 requirement and decides **when, where and how much** to irrigate. It detects leaks, clogged
 emitters and abnormal pressure, and drives the zone valves, with or without farmer approval.
-The first target is greenhouse tomatoes in the Souss-Massa region of Morocco; cucumber and
-pepper profiles are included.
+The first target is greenhouse tomatoes in the Souss-Massa region of Morocco; cucumber,
+pepper and strawberry profiles are included. The dashboard is in French, Arabic (right to
+left) and English; farmers sign in with their own accounts and get critical alerts by SMS or
+WhatsApp.
 
 ```
  ESP32 / PLC ──MQTT──▶ Mosquitto ──▶ worker ──▶ PostgreSQL + TimescaleDB ◀── FastAPI ◀── React dashboard
@@ -25,14 +27,21 @@ pepper profiles are included.
 ### With Docker (complete stack)
 
 ```bash
+cp .env.example .env          # then change every value marked CHANGE
 docker compose --profile demo up --build
 ```
 
-Open <http://localhost:8080>. The `demo` profile creates a demo farm: one greenhouse with
+Open <http://localhost:8080> and sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`
+(`admin@oepp.local` / `demo-password-change-me` if you skipped the copy). The `demo` profile creates a demo farm: one greenhouse with
 three tomato zones planted on different dates. It also starts a simulator that replays 48 h
 of history and then publishes live readings over MQTT every 15 s. Without `--profile demo`
-you get an empty platform ready for real devices. The API documentation is at
-<http://localhost:8000/docs>.
+you get an empty platform ready for real devices; create the first administrator with:
+
+```bash
+docker compose run --rm backend python -m app.manage create-user you@example.ma "Your Name" --admin
+```
+
+The API documentation is at <http://localhost:8000/docs>.
 
 ### Without Docker (development)
 
@@ -40,13 +49,14 @@ you get an empty platform ready for real devices. The API documentation is at
 cd backend
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
-python -m app.seed                      # SQLite file irrigation.db by default
+python -m app.seed                      # SQLite file irrigation.db by default; prints the
+                                        # admin password and device key it generates
 uvicorn app.main:app --reload           # API on :8000
 python -m app.worker                    # engine every 5 min (ENGINE_INTERVAL_S)
 ```
 
 ```bash
-cd simulator && python simulate.py --backfill-hours 48 --drying-factor 20
+cd simulator && DEVICE_KEY=dk_... python simulate.py --backfill-hours 48 --drying-factor 20
 ```
 
 ```bash
@@ -61,7 +71,7 @@ trigger the anomaly detectors.
 ### Tests
 
 ```bash
-cd backend && pytest                                  # 38 tests, SQLite in memory
+cd backend && pytest                                  # 60 tests, SQLite in memory
 TEST_DATABASE_URL=postgresql+psycopg://user@host/db_test pytest   # same tests on PostgreSQL
 ```
 
@@ -138,6 +148,86 @@ Readings outside physical ranges, readings timestamped in the future, and duplic
 are rejected at ingestion. Alerts are deduplicated per zone and type. Hydraulic and sensor
 alerts resolve themselves once the condition has been gone for 10 minutes.
 
+## Accounts and access
+
+Every request is made by one of three kinds of caller:
+
+| Caller | How it authenticates | What it can do |
+|---|---|---|
+| User | `POST /api/auth/login` → `Authorization: Bearer <session token>` (7 days by default) | what their role allows, on the farms they belong to |
+| Device | `Authorization: Bearer dk_…` (a device key, created per farm in *Settings → Device keys*) | send readings and valve states, read its commands, for its own farm only |
+| Integration | `Authorization: Bearer $API_TOKEN` (optional) | everything |
+
+Roles are per farm:
+
+| Role | Can |
+|---|---|
+| `viewer` | see the farm, acknowledge alerts |
+| `manager` | + approve or reject recommendations, irrigate, change zone settings and schedules, resolve alerts, manage device keys |
+| `owner` | + manage the team, rename the farm, delete greenhouses and zones |
+
+Platform administrators (`is_admin`) see every farm and are the only ones who create farms
+and crop profiles. A farm the caller does not belong to answers 404, as if it did not exist.
+
+- Passwords are hashed with scrypt; sign-in is limited to 8 failures per 15 min per address.
+- Session tokens are signed with `SECRET_KEY`. **Set it in production**: without it a random
+  key is generated at start-up and everyone is signed out on each restart. *Sign out of all
+  devices* revokes every token of a user.
+- Device keys are stored as hashes and shown once. A revoked key stops working at once.
+- Command line, for when nobody can sign in yet:
+
+```bash
+python -m app.manage create-user you@example.ma "Your Name" --admin
+python -m app.manage create-user tech@example.ma "Technician" --farm 1 --role manager
+python -m app.manage set-password you@example.ma
+python -m app.manage device-key 1 "Gateway greenhouse A"
+```
+
+Passwords are read from the `PASSWORD` variable or asked for. The firmware talks MQTT only:
+device keys cover HTTP. Protect the broker itself with TLS and a password file
+(see `deploy/mosquitto/mosquitto.conf`) before connecting it to the internet.
+
+## Notifications (SMS / WhatsApp)
+
+Each user chooses in *Settings → Profile and alerts* their mobile number, the channels (SMS,
+WhatsApp), the lowest severity that should reach them (critical by default), and whether to
+be told when an irrigation waits for their approval. Messages are written in the user's
+language and link back to the zone (`PUBLIC_URL`).
+
+- Messages go through an outbox that the worker empties every 5 s. A failed send is retried
+  after 1, 5 and 15 min, then marked failed; the user sees the last messages and their status.
+- A new alert or a rise in severity sends a message; the same alert does not repeat. An
+  approval request is sent once per zone every 3 h. Each user gets at most
+  `NOTIFY_MAX_PER_HOUR` (6) messages an hour; the rest are recorded as skipped.
+- Providers, per channel (`SMS_PROVIDER`, `WHATSAPP_PROVIDER`):
+  - `console` (default): messages are only written to the worker log;
+  - `twilio`: SMS and WhatsApp, with `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`,
+    `TWILIO_FROM` (number or `MG…` messaging service) and `TWILIO_WHATSAPP_FROM`;
+  - `whatsapp_cloud`: Meta's WhatsApp Cloud API, with `WHATSAPP_CLOUD_TOKEN` and
+    `WHATSAPP_PHONE_NUMBER_ID`.
+- WhatsApp only delivers free-form text within 24 h of the farmer's last message to your
+  number. Outside that window it requires pre-approved message templates, which are not
+  implemented yet: until then, use SMS for critical alerts, or ask farmers to message the
+  number once.
+
+## Languages
+
+The dashboard is in French (default), Arabic and English; each user picks a language, which
+is also used for their SMS. Arabic switches the whole layout to right to left. Texts written by
+the server (recommendation reasons, alert messages, errors) are stored as codes and worded
+when read, in the language of the request's `Accept-Language` header, so changing language
+also translates past recommendations and alerts. Numbers use the decimal comma in French
+and Arabic.
+
+## Exports
+
+*Settings → Exports* downloads CSV files (UTF-8 with BOM, so Excel opens them correctly):
+
+- `GET /api/exports/irrigation.csv?days=` — every irrigation: zone, start and end, planned
+  and measured volume, source, who decided;
+- `GET /api/exports/water.csv?days=` — water applied against crop requirement, per zone and
+  day.
+
 ## MQTT contract
 
 ```
@@ -167,9 +257,15 @@ in L/min, pressure in bar. HTTP equivalents, for gateways without MQTT:
 | `GET /api/alerts` · `POST /api/alerts/{id}/acknowledge` · `/resolve` | alerts |
 | `GET /api/analytics/water?days=` | water applied vs. requirement per zone and day |
 | `POST /api/farms`, `/greenhouses`, `/zones`, `/sensors`, `/actuators`, `/crop-profiles`, `/zones/{id}/plants` | set-up |
+| `PATCH /api/zones/{id}` · `DELETE /api/schedules/{id}` | zone settings, schedules |
+| `POST /api/auth/login` · `GET/PATCH /api/auth/me` · `POST /api/auth/password` | account |
+| `GET/POST/PATCH/DELETE /api/farms/{id}/members` | farm team (owner) |
+| `GET/POST/DELETE /api/farms/{id}/device-keys` | device keys (manager) |
+| `GET/POST /api/users`, `PATCH /api/users/{id}` | user administration (platform admin) |
+| `GET /api/exports/irrigation.csv` · `/water.csv` | CSV exports |
 
-If `API_TOKEN` is set, every write request needs `Authorization: Bearer <token>`. Reads
-stay open, which is acceptable on a farm network only.
+Every endpoint needs a caller (see *Accounts and access*), except `/api/health` and
+`/api/auth/login`.
 
 ## Data storage
 
@@ -182,16 +278,23 @@ change.
 ## What is verified and what is not
 
 - Verified here:
-  - the 38 backend tests pass on SQLite and on PostgreSQL 16;
+  - the 60 backend tests pass on SQLite (accounts, roles and farm isolation, device keys,
+    translations, notifications and exports included); the first 38 also ran on
+    PostgreSQL 16 before this release;
   - the full loop has been run end to end: simulator → MQTT → worker → database → engine →
     approval → valve command over MQTT → simulated valve → measured volume;
   - the leak detector fires on simulated data;
-  - the dashboard builds and has been checked in a browser.
+  - the dashboard builds and has been checked in a browser in French and Arabic (sign-in,
+    overview, zone page and settings, settings tabs, mobile width); the simulator ran with a
+    device key; test SMS and WhatsApp messages went through the outbox to the console
+    provider.
 - **Not verified:**
   - the TimescaleDB hypertable/compression step (the extension was not available in the
     test environment);
   - the Docker images and `docker compose` (no Docker daemon available);
   - the ESP32 firmware on real hardware (it compiles for ESP32 with Arduino core 2.0.9);
+  - real sending through Twilio or WhatsApp Cloud (no accounts were available here);
+  - the Arabic and French wording, which should be reviewed by native speakers and by farmers;
   - the agronomic defaults against field data.
 
 ## Next steps
@@ -199,10 +302,9 @@ change.
 1. Pilot on one greenhouse: calibrate the probes, soil hydraulic properties and
    `et_factor`, then compare recommendations with the farmer's practice for 2–4 weeks in
    `manual` mode before enabling `approval`.
-2. Users and authentication (farm owner, technician), multi-farm access control, TLS and
-   per-device credentials on the broker.
-3. Notifications by SMS / WhatsApp for critical alerts; French and Arabic UI.
-4. Fertigation (EC/pH of the nutrient solution), drainage measurement to close the water
+2. Production hardening: TLS and per-device credentials on the broker, Alembic migrations,
+   WhatsApp message templates, password reset by SMS, backups.
+3. Fertigation (EC/pH of the nutrient solution), drainage measurement to close the water
    balance, and weather forecasts to anticipate demand.
-5. Learned models on top of the rules: per-zone ET calibration from sensor response, anomaly
+4. Learned models on top of the rules: per-zone ET calibration from sensor response, anomaly
    detection from flow/pressure signatures, and yield prediction (long-term vision).

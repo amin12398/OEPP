@@ -68,6 +68,7 @@ export interface Overview {
     id: number;
     name: string;
     region: string | null;
+    role: Role;
     greenhouses: {
       id: number;
       name: string;
@@ -114,6 +115,7 @@ export interface RecommendationDetail {
 }
 
 export interface ZoneSummary extends ZoneCard {
+  role: Role;
   greenhouse: { id: number; name: string; latest: { air_temperature: number | null; air_humidity: number | null } };
   recommendation_detail: RecommendationDetail | null;
 }
@@ -122,14 +124,23 @@ export interface Zone {
   id: number;
   greenhouse_id: number;
   name: string;
+  crop_profile_id: number | null;
+  planting_date: string | null;
+  area_m2: number;
+  plant_count: number;
+  soil_type: string;
   field_capacity: number;
   wilting_point: number;
+  wetted_fraction: number;
   trigger_depletion_pct: number;
+  max_pulse_min: number;
   automation_mode: ZoneCard["automation_mode"];
   pressure_min_bar: number;
   pressure_max_bar: number;
   emitter_count: number;
   emitter_flow_lph: number;
+  application_efficiency: number;
+  max_daily_volume_l: number | null;
 }
 
 export interface Point {
@@ -180,7 +191,88 @@ export interface WaterAnalytics {
   excess_l: number;
 }
 
-const TOKEN = import.meta.env.VITE_API_TOKEN as string | undefined;
+export type Role = "owner" | "manager" | "viewer";
+
+export interface Me {
+  id: number;
+  email: string;
+  name: string;
+  is_admin: boolean;
+  active: boolean;
+  language: "fr" | "ar" | "en";
+  phone: string | null;
+  notify_channels: ("sms" | "whatsapp")[];
+  notify_min_severity: "info" | "warning" | "critical";
+  notify_approvals: boolean;
+  created_at: string;
+  last_login_at: string | null;
+  farms: { id: number; name: string; role: Role }[];
+}
+
+export interface Member {
+  user_id: number;
+  email: string;
+  name: string;
+  role: Role;
+  phone: string | null;
+  active: boolean;
+}
+
+export interface DeviceKey {
+  id: number;
+  farm_id: number;
+  name: string;
+  prefix: string;
+  created_at: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+  key?: string;
+}
+
+export interface NotificationMsg {
+  id: number;
+  topic: string;
+  channel: string;
+  to: string;
+  body: string;
+  status: "pending" | "sent" | "failed" | "skipped";
+  attempts: number;
+  error: string | null;
+  created_at: string;
+  sent_at: string | null;
+}
+
+export interface CropProfile {
+  id: number;
+  crop: string;
+  variety: string;
+}
+
+export const canWrite = (role: Role | undefined | null) => role === "owner" || role === "manager";
+
+// ---- session ---------------------------------------------------------------
+
+const TOKEN_KEY = "oepp.token";
+let token: string | null = localStorage.getItem(TOKEN_KEY);
+let onUnauthorized: () => void = () => {};
+let language = "fr";
+
+export const session = {
+  get token() {
+    return token;
+  },
+  set(t: string | null) {
+    token = t;
+    if (t) localStorage.setItem(TOKEN_KEY, t);
+    else localStorage.removeItem(TOKEN_KEY);
+  },
+  onUnauthorized(fn: () => void) {
+    onUnauthorized = fn;
+  },
+  setLanguage(l: string) {
+    language = l;
+  },
+};
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -189,24 +281,56 @@ export class ApiError extends Error {
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { "Accept-Language": language };
   if (body !== undefined) headers["Content-Type"] = "application/json";
-  if (TOKEN) headers["Authorization"] = `Bearer ${TOKEN}`;
+  if (token) headers["Authorization"] = `Bearer ${token}`;
   const res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   if (!res.ok) {
     let msg = res.statusText;
     try {
       const j = await res.json();
-      msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail ?? j);
+      msg = typeof j.detail === "string" ? j.detail : Array.isArray(j.detail) ? j.detail.map((d: { msg: string }) => d.msg).join("; ") : JSON.stringify(j.detail ?? j);
     } catch {
       /* not JSON */
     }
+    if (res.status === 401 && token && !path.startsWith("/api/auth/login")) onUnauthorized();
     throw new ApiError(res.status, msg);
   }
   return res.status === 204 ? (undefined as T) : res.json();
 }
 
+/** Download a CSV export with the session token (a plain link would not carry it). */
+export async function download(path: string, filename: string) {
+  const res = await fetch(path, { headers: { Authorization: `Bearer ${token}`, "Accept-Language": language } });
+  if (!res.ok) throw new ApiError(res.status, res.statusText);
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export const api = {
+  login: (email: string, password: string) => request<{ token: string; user: Me }>("POST", "/api/auth/login", { email, password }),
+  me: () => request<Me>("GET", "/api/auth/me"),
+  updateMe: (body: Partial<Pick<Me, "name" | "language" | "phone" | "notify_channels" | "notify_min_severity" | "notify_approvals">>) =>
+    request<Me>("PATCH", "/api/auth/me", body),
+  changePassword: (current_password: string, new_password: string) =>
+    request<{ token: string; user: Me }>("POST", "/api/auth/password", { current_password, new_password }),
+  logoutAll: () => request<void>("POST", "/api/auth/logout-all"),
+  testNotification: () => request<NotificationMsg[]>("POST", "/api/auth/test-notification"),
+  notifications: () => request<NotificationMsg[]>("GET", "/api/auth/notifications?limit=20"),
+  members: (farmId: number) => request<Member[]>("GET", `/api/farms/${farmId}/members`),
+  addMember: (farmId: number, body: { email: string; role: Role; name?: string; password?: string }) =>
+    request<Member>("POST", `/api/farms/${farmId}/members`, body),
+  setRole: (farmId: number, userId: number, role: Role) =>
+    request<Member>("PATCH", `/api/farms/${farmId}/members/${userId}`, { role }),
+  removeMember: (farmId: number, userId: number) => request<void>("DELETE", `/api/farms/${farmId}/members/${userId}`),
+  deviceKeys: (farmId: number) => request<DeviceKey[]>("GET", `/api/farms/${farmId}/device-keys`),
+  createDeviceKey: (farmId: number, name: string) => request<DeviceKey>("POST", `/api/farms/${farmId}/device-keys`, { name }),
+  revokeDeviceKey: (farmId: number, id: number) => request<DeviceKey>("DELETE", `/api/farms/${farmId}/device-keys/${id}`),
+  cropProfiles: () => request<CropProfile[]>("GET", "/api/crop-profiles"),
   overview: () => request<Overview>("GET", "/api/overview"),
   zone: (id: number) => request<Zone>("GET", `/api/zones/${id}`),
   zoneSummary: (id: number) => request<ZoneSummary>("GET", `/api/zones/${id}/summary`),
@@ -220,8 +344,8 @@ export const api = {
   computeRecommendation: (zoneId: number) =>
     request<RecommendationDetail>("POST", `/api/zones/${zoneId}/recommendations`),
   approve: (recId: number, duration_min?: number) =>
-    request<IrrigationEvent>("POST", `/api/recommendations/${recId}/approve`, { decided_by: "dashboard", duration_min }),
-  reject: (recId: number) => request("POST", `/api/recommendations/${recId}/reject`, { decided_by: "dashboard" }),
+    request<IrrigationEvent>("POST", `/api/recommendations/${recId}/approve`, { duration_min }),
+  reject: (recId: number) => request("POST", `/api/recommendations/${recId}/reject`, {}),
   irrigate: (zoneId: number, duration_min: number) =>
     request<IrrigationEvent>("POST", `/api/zones/${zoneId}/irrigate`, { duration_min }),
   stop: (zoneId: number) => request("POST", `/api/zones/${zoneId}/stop`),

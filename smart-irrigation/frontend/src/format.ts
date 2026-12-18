@@ -1,38 +1,69 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export const fmt = (v: number | null | undefined, digits = 1, unit = "") =>
-  v === null || v === undefined ? "—" : `${v.toLocaleString("en-US", { maximumFractionDigits: digits, minimumFractionDigits: digits })}${unit}`;
+// Moroccan locales: Latin digits, decimal comma in French and Arabic.
+const LOCALES: Record<string, string> = { fr: "fr-MA", ar: "ar-MA", en: "en-GB" };
+let locale = "fr-MA";
+let lang = "fr";
 
-export const litres = (v: number | null | undefined) =>
-  v === null || v === undefined ? "—" : v >= 10000 ? `${(v / 1000).toFixed(1)} m³` : `${Math.round(v).toLocaleString("en-US")} L`;
+/** Called by the i18n provider whenever the language changes. */
+export function setFormatLocale(l: string) {
+  lang = l;
+  locale = LOCALES[l] ?? "fr-MA";
+}
+
+const num = (v: number, digits: number) =>
+  v.toLocaleString(locale, { maximumFractionDigits: digits, minimumFractionDigits: digits, numberingSystem: "latn" } as Intl.NumberFormatOptions);
+
+export const fmt = (v: number | null | undefined, digits = 1, unit = "") =>
+  v === null || v === undefined ? "—" : `${num(v, digits)}${unit}`;
+
+const UNITS: Record<string, { l: string; m3: string }> = {
+  fr: { l: "L", m3: "m³" },
+  en: { l: "L", m3: "m³" },
+  ar: { l: "لتر", m3: "م³" },
+};
+
+export const litres = (v: number | null | undefined) => {
+  if (v === null || v === undefined) return "—";
+  const u = UNITS[lang] ?? UNITS.fr;
+  return v >= 10000 ? `${num(v / 1000, 1)} ${u.m3}` : `${num(Math.round(v), 0)} ${u.l}`;
+};
 
 export const time = (iso: string | null | undefined) =>
-  iso ? new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—";
+  iso ? new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", numberingSystem: "latn" } as Intl.DateTimeFormatOptions) : "—";
 
 export const dateTime = (iso: string | null | undefined) =>
   iso
-    ? new Date(iso).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+    ? new Date(iso).toLocaleString(locale, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", numberingSystem: "latn" } as Intl.DateTimeFormatOptions)
     : "—";
+
+export const shortDate = (d: string | number) =>
+  new Date(d).toLocaleDateString(locale, { day: "2-digit", month: "short", numberingSystem: "latn" } as Intl.DateTimeFormatOptions);
+
+const AGO: Record<string, [string, string, string, string]> = {
+  en: ["just now", "{n} min ago", "{n} h ago", "{n} d ago"],
+  fr: ["à l’instant", "il y a {n} min", "il y a {n} h", "il y a {n} j"],
+  ar: ["الآن", "منذ {n} دقيقة", "منذ {n} ساعة", "منذ {n} يوم"],
+};
 
 export const ago = (iso: string | null | undefined) => {
   if (!iso) return "—";
+  const [now, min, h, d] = AGO[lang] ?? AGO.fr;
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-  if (m < 1) return "just now";
-  if (m < 60) return `${m} min ago`;
-  if (m < 48 * 60) return `${Math.round(m / 60)} h ago`;
-  return `${Math.round(m / 1440)} d ago`;
+  if (m < 1) return now;
+  if (m < 60) return min.replace("{n}", String(m));
+  if (m < 48 * 60) return h.replace("{n}", String(Math.round(m / 60)));
+  return d.replace("{n}", String(Math.round(m / 1440)));
 };
 
-export const label = (s: string | null | undefined) => (s ? s.replace(/_/g, " ") : "—");
-
-export const METRIC_META: Record<string, { label: string; unit: string; digits: number }> = {
-  soil_moisture: { label: "Soil moisture", unit: "%", digits: 1 },
-  soil_temperature: { label: "Soil temperature", unit: "°C", digits: 1 },
-  air_temperature: { label: "Air temperature", unit: "°C", digits: 1 },
-  air_humidity: { label: "Air humidity", unit: "%", digits: 0 },
-  ec: { label: "Root-zone EC", unit: " dS/m", digits: 2 },
-  water_flow: { label: "Water flow", unit: " L/min", digits: 1 },
-  water_pressure: { label: "Line pressure", unit: " bar", digits: 2 },
+export const METRIC_META: Record<string, { unit: string; digits: number }> = {
+  soil_moisture: { unit: "%", digits: 1 },
+  soil_temperature: { unit: "°C", digits: 1 },
+  air_temperature: { unit: "°C", digits: 1 },
+  air_humidity: { unit: "%", digits: 0 },
+  ec: { unit: " dS/m", digits: 2 },
+  water_flow: { unit: " L/min", digits: 1 },
+  water_pressure: { unit: " bar", digits: 2 },
 };
 
 /** Fetch data and refresh it periodically; `reload` forces an immediate refresh. */

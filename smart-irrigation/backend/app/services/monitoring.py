@@ -110,7 +110,8 @@ def check_sensors(session: Session, greenhouse_id: int, hours: int = 2) -> list[
             found.append(anomalies.Finding(
                 "sensor_offline", "warning",
                 f"Sensor {s.key} has not reported since {as_utc(s.last_seen_at):%Y-%m-%d %H:%M} UTC.",
-                {"last_seen_at": as_utc(s.last_seen_at).isoformat()},
+                {"last_seen_at": as_utc(s.last_seen_at).isoformat(), "sensor": s.key,
+                 "since": f"{as_utc(s.last_seen_at):%Y-%m-%d %H:%M}"},
             ))
         for f in found:
             raise_alert(session, f, greenhouse_id=greenhouse_id, zone_id=s.zone_id, sensor_id=s.id)

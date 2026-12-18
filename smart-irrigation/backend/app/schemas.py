@@ -104,6 +104,7 @@ class ZoneUpdate(BaseModel):
     planting_date: date | None = None
     area_m2: float | None = Field(None, gt=0)
     plant_count: int | None = Field(None, ge=0)
+    soil_type: str | None = Field(None, max_length=60)
     field_capacity: float | None = Field(None, gt=0, lt=1)
     wilting_point: float | None = Field(None, gt=0, lt=1)
     wetted_fraction: float | None = Field(None, gt=0, le=1)
@@ -264,3 +265,160 @@ class Point(BaseModel):
     v: float
     min: float | None = None
     max: float | None = None
+
+
+# ---- accounts --------------------------------------------------------------
+
+Language = Literal["fr", "ar", "en"]
+Role = Literal["owner", "manager", "viewer"]
+Severity = Literal["info", "warning", "critical"]
+Channel = Literal["sms", "whatsapp"]
+PHONE_PATTERN = r"^\+[1-9]\d{7,14}$"  # E.164
+
+
+class LoginIn(BaseModel):
+    email: str = Field(min_length=3, max_length=255)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class FarmAccess(BaseModel):
+    id: int
+    name: str
+    role: str
+
+
+class UserOut(ORM):
+    id: int
+    email: str
+    name: str
+    is_admin: bool
+    active: bool
+    language: str
+    phone: str | None
+    notify_channels: list[str]
+    notify_min_severity: str
+    notify_approvals: bool
+    created_at: UTCDateTime
+    last_login_at: UTCDateTime | None
+
+
+class MeOut(UserOut):
+    farms: list[FarmAccess]
+
+
+class LoginOut(BaseModel):
+    token: str
+    user: MeOut
+
+
+class ProfileUpdate(BaseModel):
+    name: str | None = Field(None, min_length=1, max_length=120)
+    language: Language | None = None
+    phone: str | None = Field(None, pattern=PHONE_PATTERN)
+    notify_channels: list[Channel] | None = None
+    notify_min_severity: Severity | None = None
+    notify_approvals: bool | None = None
+
+
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=10, max_length=200)
+
+
+class MemberIn(BaseModel):
+    email: str = Field(min_length=3, max_length=255, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    role: Role = "viewer"
+    # Only for a person who has no account yet.
+    name: str | None = Field(None, max_length=120)
+    password: str | None = Field(None, min_length=10, max_length=200)
+    phone: str | None = Field(None, pattern=PHONE_PATTERN)
+    language: Language = "fr"
+
+
+class MemberUpdate(BaseModel):
+    role: Role
+
+
+class MemberOut(BaseModel):
+    user_id: int
+    email: str
+    name: str
+    role: str
+    phone: str | None
+    active: bool
+
+
+class UserCreate(BaseModel):
+    email: str = Field(min_length=3, max_length=255, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    name: str = Field(min_length=1, max_length=120)
+    password: str = Field(min_length=10, max_length=200)
+    is_admin: bool = False
+    language: Language = "fr"
+    phone: str | None = Field(None, pattern=PHONE_PATTERN)
+
+
+class UserAdminUpdate(BaseModel):
+    name: str | None = Field(None, min_length=1, max_length=120)
+    is_admin: bool | None = None
+    active: bool | None = None
+    password: str | None = Field(None, min_length=10, max_length=200)
+
+
+class DeviceKeyIn(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+
+
+class DeviceKeyOut(ORM):
+    id: int
+    farm_id: int
+    name: str
+    prefix: str
+    created_at: UTCDateTime
+    last_used_at: UTCDateTime | None
+    revoked_at: UTCDateTime | None
+
+
+class DeviceKeyCreated(DeviceKeyOut):
+    key: str  # shown once
+
+
+class NotificationOut(ORM):
+    id: int
+    topic: str
+    channel: str
+    to: str
+    body: str
+    status: str
+    attempts: int
+    error: str | None
+    created_at: UTCDateTime
+    sent_at: UTCDateTime | None
+
+
+# ---- updates of the hierarchy ----------------------------------------------
+
+class FarmUpdate(BaseModel):
+    name: str | None = Field(None, min_length=1, max_length=120)
+    region: str | None = None
+    latitude: float | None = Field(None, ge=-90, le=90)
+    longitude: float | None = Field(None, ge=-180, le=180)
+    timezone: str | None = None
+
+
+class GreenhouseUpdate(BaseModel):
+    name: str | None = Field(None, min_length=1, max_length=120)
+    area_m2: float | None = Field(None, ge=0)
+    cover_type: str | None = None
+    et_factor: float | None = Field(None, gt=0, le=1.2)
+    water_ec_ds_m: float | None = Field(None, ge=0, le=20)
+
+
+class SensorUpdate(BaseModel):
+    zone_id: int | None = None
+    depth_cm: float | None = None
+    active: bool | None = None
+
+
+class ActuatorUpdate(BaseModel):
+    zone_id: int | None = None
+    device_id: str | None = Field(None, min_length=1, max_length=80)

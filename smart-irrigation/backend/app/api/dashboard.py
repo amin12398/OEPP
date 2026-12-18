@@ -15,7 +15,8 @@ from ..db import as_utc, utcnow
 from ..intelligence.crop import growth_stage
 from ..models import Actuator, Alert, Farm, Greenhouse, IrrigationEvent, Recommendation, Sensor, Zone
 from ..services import recommendations, zone_state
-from .deps import SessionDep, Writer, get_or_404
+from .deps import Principal, SessionDep, UserAuth, readable, writable, zone_ids_for
+from .presenters import alert_out, recommendation_out
 
 router = APIRouter(prefix="/api")
 
@@ -93,20 +94,32 @@ def zone_card(session: Session, zone: Zone, open_alerts: dict[int, int]) -> dict
     }
 
 
+def _alert_scope(q, session: Session, p: Principal):
+    farms = p.farm_ids()
+    if farms is None:
+        return q
+    gh_ids = select(Greenhouse.id).where(Greenhouse.farm_id.in_(farms or {-1}))
+    return q.where(Alert.greenhouse_id.in_(gh_ids))
+
+
 @router.get("/overview")
-def overview(session: Session = SessionDep):
+def overview(p: Principal = UserAuth, session: Session = SessionDep):
     open_alerts = dict(session.execute(
-        select(Alert.zone_id, func.count()).where(Alert.resolved_at.is_(None)).group_by(Alert.zone_id)
+        _alert_scope(select(Alert.zone_id, func.count()), session, p)
+        .where(Alert.resolved_at.is_(None)).group_by(Alert.zone_id)
     ).all())
-    farms = session.scalars(
-        select(Farm).options(selectinload(Farm.greenhouses).selectinload(Greenhouse.zones)).order_by(Farm.id)
-    ).all()
+    fq = select(Farm).options(selectinload(Farm.greenhouses).selectinload(Greenhouse.zones)).order_by(Farm.id)
+    farm_ids = p.farm_ids()
+    if farm_ids is not None:
+        fq = fq.where(Farm.id.in_(farm_ids or {-1}))
+    farms = session.scalars(fq).all()
     result = []
     for farm in farms:
         result.append({
             "id": farm.id,
             "name": farm.name,
             "region": farm.region,
+            "role": "owner" if p.is_admin else p.roles.get(farm.id, "viewer"),
             "greenhouses": [
                 {
                     "id": gh.id,
@@ -122,23 +135,26 @@ def overview(session: Session = SessionDep):
         "generated_at": utcnow(),
         "open_alerts": sum(open_alerts.values()),
         "critical_alerts": session.scalar(
-            select(func.count()).select_from(Alert).where(Alert.resolved_at.is_(None), Alert.severity == "critical")
+            _alert_scope(select(func.count()).select_from(Alert), session, p)
+            .where(Alert.resolved_at.is_(None), Alert.severity == "critical")
         ),
         "farms": result,
     }
 
 
 @router.get("/zones/{zone_id}/summary")
-def zone_summary(zone_id: int, session: Session = SessionDep):
-    zone = get_or_404(session, Zone, zone_id)
+def zone_summary(zone_id: int, p: Principal = UserAuth, session: Session = SessionDep):
+    zone = readable(session, p, Zone, zone_id)
     open_alerts = dict(session.execute(
         select(Alert.zone_id, func.count()).where(Alert.resolved_at.is_(None), Alert.zone_id == zone_id)
         .group_by(Alert.zone_id)
     ).all())
     card = zone_card(session, zone, open_alerts)
     card["greenhouse"] = {"id": zone.greenhouse.id, "name": zone.greenhouse.name, "latest": _greenhouse_latest(session, zone.greenhouse)}
+    farm_id = zone.greenhouse.farm_id
+    card["role"] = "owner" if p.is_admin else p.roles.get(farm_id, "viewer")
     rec = recommendations.latest(session, zone_id)
-    card["recommendation_detail"] = schemas.RecommendationOut.model_validate(rec).model_dump() if rec else None
+    card["recommendation_detail"] = recommendation_out(rec, p.language) if rec else None
     return card
 
 
@@ -149,10 +165,15 @@ def timeseries(
     greenhouse_id: int | None = None,
     hours: float = Query(24, gt=0, le=24 * 90),
     bucket_min: int = Query(10, ge=1, le=24 * 60),
+    p: Principal = UserAuth,
     session: Session = SessionDep,
 ):
     if (zone_id is None) == (greenhouse_id is None):
         raise HTTPException(422, "Give exactly one of zone_id or greenhouse_id")
+    if zone_id is not None:
+        readable(session, p, Zone, zone_id)
+    else:
+        readable(session, p, Greenhouse, greenhouse_id)
     since = utcnow() - timedelta(hours=hours)
     rows = zone_state.readings(session, metric=metric, since=since, zone_id=zone_id, greenhouse_id=greenhouse_id)
     buckets: dict = defaultdict(list)
@@ -174,38 +195,46 @@ def list_alerts(
     status: str = Query("open", pattern="^(open|resolved|all)$"),
     zone_id: int | None = None,
     limit: int = Query(100, le=1000),
+    p: Principal = UserAuth,
     session: Session = SessionDep,
 ):
-    q = select(Alert)
+    q = _alert_scope(select(Alert), session, p)
     if status == "open":
         q = q.where(Alert.resolved_at.is_(None))
     elif status == "resolved":
         q = q.where(Alert.resolved_at.is_not(None))
     if zone_id is not None:
         q = q.where(Alert.zone_id == zone_id)
-    return session.scalars(q.order_by(Alert.created_at.desc()).limit(limit)).all()
+    alerts = session.scalars(q.order_by(Alert.created_at.desc()).limit(limit)).all()
+    return [alert_out(a, p.language) for a in alerts]
 
 
-@router.post("/alerts/{alert_id}/acknowledge", response_model=schemas.AlertOut, dependencies=[Writer])
-def acknowledge(alert_id: int, session: Session = SessionDep):
-    alert = get_or_404(session, Alert, alert_id)
+@router.post("/alerts/{alert_id}/acknowledge", response_model=schemas.AlertOut)
+def acknowledge(alert_id: int, p: Principal = UserAuth, session: Session = SessionDep):
+    alert = writable(session, p, Alert, alert_id, role="viewer")
     alert.acknowledged_at = alert.acknowledged_at or utcnow()
     session.commit()
-    return alert
+    return alert_out(alert, p.language)
 
 
-@router.post("/alerts/{alert_id}/resolve", response_model=schemas.AlertOut, dependencies=[Writer])
-def resolve(alert_id: int, session: Session = SessionDep):
-    alert = get_or_404(session, Alert, alert_id)
+@router.post("/alerts/{alert_id}/resolve", response_model=schemas.AlertOut)
+def resolve(alert_id: int, p: Principal = UserAuth, session: Session = SessionDep):
+    alert = writable(session, p, Alert, alert_id)
     alert.resolved_at = alert.resolved_at or utcnow()
     session.commit()
-    return alert
+    return alert_out(alert, p.language)
 
 
 @router.get("/analytics/water")
-def water_analytics(days: int = Query(14, ge=1, le=365), zone_id: int | None = None, session: Session = SessionDep):
+def water_analytics(days: int = Query(14, ge=1, le=365), zone_id: int | None = None, p: Principal = UserAuth,
+                    session: Session = SessionDep):
+    return water_rows(session, p, days, zone_id)
+
+
+def water_rows(session: Session, p: Principal, days: int, zone_id: int | None = None) -> dict:
     """Daily applied volume vs. estimated crop requirement per zone (UTC days)."""
     since = (utcnow() - timedelta(days=days - 1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    allowed = zone_ids_for(session, p)
     eq = select(IrrigationEvent).where(
         IrrigationEvent.requested_at >= since, IrrigationEvent.status.in_(("completed", "running"))
     )
@@ -213,6 +242,9 @@ def water_analytics(days: int = Query(14, ge=1, le=365), zone_id: int | None = N
     if zone_id is not None:
         eq = eq.where(IrrigationEvent.zone_id == zone_id)
         rq = rq.where(Recommendation.zone_id == zone_id)
+    if allowed is not None:
+        eq = eq.where(IrrigationEvent.zone_id.in_(allowed or {-1}))
+        rq = rq.where(Recommendation.zone_id.in_(allowed or {-1}))
 
     applied: dict = defaultdict(float)
     events: dict = defaultdict(int)

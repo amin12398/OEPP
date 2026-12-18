@@ -44,7 +44,14 @@ def parse_time(raw) -> datetime | None:
     return as_utc(dt)
 
 
-def ingest(session: Session, readings: list[Reading], *, run_checks: bool = True) -> IngestResult:
+def ingest(
+    session: Session,
+    readings: list[Reading],
+    *,
+    run_checks: bool = True,
+    allowed_greenhouses: set[int] | None = None,
+) -> IngestResult:
+    """Store valid readings. `allowed_greenhouses` limits a device key to the sensors of its own farm."""
     result = IngestResult()
     now = utcnow()
     keys = {r.sensor for r in readings}
@@ -54,7 +61,7 @@ def ingest(session: Session, readings: list[Reading], *, run_checks: bool = True
 
     for r in readings:
         sensor = sensors.get(r.sensor)
-        if sensor is None:
+        if sensor is None or (allowed_greenhouses is not None and sensor.greenhouse_id not in allowed_greenhouses):
             result.rejected.append({"sensor": r.sensor, "reason": "unknown sensor"})
             continue
         if not sensor.active:

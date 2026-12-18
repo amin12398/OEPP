@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 from ..db import as_utc, utcnow
 from ..intelligence.anomalies import Finding
 from ..models import Alert
+from . import notifications
+from .notifications import SEVERITY_RANK
 
 
 def raise_alert(
@@ -29,10 +31,13 @@ def raise_alert(
     ).first()
     now = utcnow()
     if existing:
+        escalated = SEVERITY_RANK.get(finding.severity, 0) > SEVERITY_RANK.get(existing.severity, 0)
         existing.last_seen_at = now
         existing.message = finding.message
         existing.details = finding.details
         existing.severity = finding.severity
+        if escalated:
+            notifications.notify_alert(session, existing)
         return existing
     alert = Alert(
         greenhouse_id=greenhouse_id,
@@ -47,6 +52,7 @@ def raise_alert(
     )
     session.add(alert)
     session.flush()
+    notifications.notify_alert(session, alert)
     return alert
 
 

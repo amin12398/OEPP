@@ -315,7 +315,10 @@ class Simulator:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--api", default="http://localhost:8000", help="backend URL (HTTP mode and backfill)")
-    ap.add_argument("--token", default=os.environ.get("API_TOKEN", ""), help="API token if the backend requires one")
+    ap.add_argument(
+        "--token", default=os.environ.get("DEVICE_KEY") or os.environ.get("API_TOKEN", ""),
+        help="device key of the farm (dk_…, env DEVICE_KEY); printed by `python -m app.seed`",
+    )
     ap.add_argument("--mqtt-host", default="", help="use MQTT instead of HTTP")
     ap.add_argument("--mqtt-port", type=int, default=1883)
     ap.add_argument("--mqtt-username", default="")
