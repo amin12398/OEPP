@@ -1,5 +1,9 @@
 # SOS Live
 
+> 🌱 **Autre projet de ce dépôt :** la plateforme d'irrigation intelligente pour serres
+> (IoT, recommandations FAO-56, détection de fuites, tableau de bord) est dans
+> [`smart-irrigation/`](smart-irrigation/README.md).
+
 Application Android de sécurité personnelle. **Un seul appui** :
 
 1. **filme avec le son** et enregistre la vidéo sur le téléphone (galerie, dossier `Films/SOS Live`) ;
