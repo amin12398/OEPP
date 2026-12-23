@@ -430,7 +430,7 @@ AI & Automation for Real Estate
 Not relevant? Reply "unsubscribe" and we won't contact you again.
 
 ========================================================================
-#20  Elite LUX Realty (Dubai) – Priority: Medium
+#20  Elite LUX Realty (Dubai) – Priority: High
 TO: info@eliteluxrealty.ae
 SUBJECT: Elite LUX: capturing owner leads
 ------------------------------------------------------------------------
@@ -498,7 +498,7 @@ AI & Automation for Real Estate
 Not relevant? Reply "unsubscribe" and we won't contact you again.
 
 ========================================================================
-#23  ERE Homes (Dubai) – Priority: Low
+#23  ERE Homes (Dubai) – Priority: Medium
 TO: info@erehomes.ae
 SUBJECT: Small website fixes for ERE Homes
 ------------------------------------------------------------------------
@@ -589,13 +589,35 @@ AI & Automation for Real Estate
 Not relevant? Reply "unsubscribe" and we won't contact you again.
 
 ========================================================================
-#27  FST Real Estate (Dubai) – Priority: Low
+#27  FST Real Estate (Dubai) – Priority: Medium
 TO: admin@fstrealestate.com
-SUBJECT: Fewer calls to arrange viewings
+SUBJECT: FST: getting more from WhatsApp
 ------------------------------------------------------------------------
-Hi FST team,
+Hello FST team,
 
 I came across FST while looking at sales and leasing listings in Business Bay.
+
+I noticed WhatsApp is front and centre on your website. That's the right call in the UAE, but it also means your agents' phones never stop.
+
+We automate the busy part: instant replies at any hour, simple qualification questions, viewing reminders, and routing each lead to the right agent, while your team keeps the personal conversations.
+
+Would it help if I sent you a 2-minute video showing how this would look with one of your current listings?
+
+Best regards,
+[Your Agency Name] Team
+AI & Automation for Real Estate
+[yourwebsite.com] | [phone number]
+
+Not relevant? Reply "unsubscribe" and we won't contact you again.
+
+========================================================================
+#28  HMJ Equity (Dubai) – Priority: Low
+TO: info@hmjequity.com
+SUBJECT: Fewer calls to arrange viewings
+------------------------------------------------------------------------
+Hi HMJ Equity team,
+
+I came across HMJ Equity while looking at sales and leasing listings in Business Bay.
 
 I was looking at your listings around Business Bay. I couldn't see a way for clients to book a viewing or consultation online, so I imagine every appointment means a few WhatsApp messages and calls to agree a time.
 
@@ -611,13 +633,35 @@ AI & Automation for Real Estate
 Not relevant? Reply "unsubscribe" and we won't contact you again.
 
 ========================================================================
-#28  HMJ Equity (Dubai) – Priority: Low
-TO: info@hmjequity.com
-SUBJECT: Free demo for HMJ Equity?
+#29  Homes 4 Life Real Estate (Dubai) – Priority: High
+TO: info@homes4life.ae
+SUBJECT: Homes 4 Life: every lead in one place
 ------------------------------------------------------------------------
-Hi HMJ Equity team,
+Hello Homes 4 Life team,
 
-I came across HMJ Equity while looking at sales and leasing listings in Business Bay.
+I came across Homes 4 Life while looking at sales and leasing listings in Town Square. Being active since 2008 says a lot about your reputation.
+
+With more than one office, leads arrive through several WhatsApp numbers, portals, email and phone lines. It gets hard to see who followed up with whom, and good leads go quiet.
+
+We set up a simple CRM pipeline where every enquiry from every office lands in one place, is assigned automatically, and is chased if nobody replies within a set time.
+
+Who would be the best person to speak to about how your team manages leads today?
+
+Best regards,
+[Your Agency Name] Team
+AI & Automation for Real Estate
+[yourwebsite.com] | [phone number]
+
+Not relevant? Reply "unsubscribe" and we won't contact you again.
+
+========================================================================
+#30  House Hunters (Dubai) – Priority: High
+TO: ops@househuntersdubai.com
+SUBJECT: Free demo for House Hunters?
+------------------------------------------------------------------------
+Hi House Hunters team,
+
+I came across House Hunters while looking at sales and leasing listings in Dubai. Being active since 2004 says a lot about your reputation.
 
 I'll keep this short. I'd like to set up a free demo assistant for one of your current listings, so you can see exactly how it answers buyers and tenants and books viewings before you decide anything.
 
@@ -633,37 +677,15 @@ AI & Automation for Real Estate
 Not relevant? Reply "unsubscribe" and we won't contact you again.
 
 ========================================================================
-#29  Homes 4 Life Real Estate (Dubai) – Priority: High
-TO: info@homes4life.ae
-SUBJECT: Homes 4 Life: getting more from WhatsApp
-------------------------------------------------------------------------
-Hello Homes 4 Life team,
-
-I came across Homes 4 Life while looking at sales and leasing listings in Town Square. Being active since 2008 says a lot about your reputation.
-
-I noticed WhatsApp is front and centre on your website. That's the right call in the UAE, but it also means your agents' phones never stop.
-
-We automate the busy part: instant replies at any hour, simple qualification questions, viewing reminders, and routing each lead to the right agent, while your team keeps the personal conversations.
-
-Would it help if I sent you a 2-minute video showing how this would look with one of your current listings?
-
-Best regards,
-[Your Agency Name] Team
-AI & Automation for Real Estate
-[yourwebsite.com] | [phone number]
-
-Not relevant? Reply "unsubscribe" and we won't contact you again.
-
-========================================================================
-#30  House Hunters (Dubai) – Priority: High
-TO: ops@househuntersdubai.com
+#31  House2Home Real Estate (Dubai) – Priority: Medium
+TO: info@house2homeuae.com
 SUBJECT: Your 11pm Property Finder leads
 ------------------------------------------------------------------------
-Hi House Hunters team,
+Hi House2Home team,
 
-I came across House Hunters while looking at sales and leasing listings in Dubai. Being active since 2004 says a lot about your reputation.
+I came across House2Home while looking at sales and leasing listings in Motor City.
 
-Quick question: when a buyer enquires about one of your Dubai listings on Bayut or Property Finder at 11pm, how long until they hear back?
+Quick question: when a buyer enquires about one of your Motor City listings on Bayut or Property Finder at 11pm, how long until they hear back?
 
 In Dubai the first agent to reply usually gets the viewing. I couldn't see an automated assistant on your website, so I'm guessing late enquiries wait for the morning.
 
@@ -679,41 +701,19 @@ AI & Automation for Real Estate
 Not relevant? Reply "unsubscribe" and we won't contact you again.
 
 ========================================================================
-#31  House2Home Real Estate (Dubai) – Priority: Medium
-TO: info@house2homeuae.com
-SUBJECT: Your WhatsApp, on autopilot
-------------------------------------------------------------------------
-Hello House2Home team,
-
-I came across House2Home while looking at sales and leasing listings in Motor City.
-
-I noticed WhatsApp is front and centre on your website. That's the right call in the UAE, but it also means your agents' phones never stop.
-
-We automate the busy part: instant replies at any hour, simple qualification questions, viewing reminders, and routing each lead to the right agent, while your team keeps the personal conversations.
-
-Would it help if I sent you a 2-minute video showing how this would look with one of your current listings?
-
-Best regards,
-[Your Agency Name] Team
-AI & Automation for Real Estate
-[yourwebsite.com] | [phone number]
-
-Not relevant? Reply "unsubscribe" and we won't contact you again.
-
-========================================================================
 #32  Imex Real Estate (Dubai) – Priority: Medium
 TO: property@imexre.com
-SUBJECT: Imex: every lead in one place
+SUBJECT: A free report for Imex
 ------------------------------------------------------------------------
-Hello Imex team,
+Hi Imex team,
 
 I came across Imex while looking at sales and leasing listings in Dubai Marina. Running more than one office is no small thing.
 
-With more than one office, leads arrive through several WhatsApp numbers, portals, email and phone lines. It gets hard to see who followed up with whom, and good leads go quiet.
+I'd like to offer you something free: a one-page report on how your website and WhatsApp handle a new enquiry, from first message to booked viewing, compared with the fastest agencies in Dubai.
 
-We set up a simple CRM pipeline where every enquiry from every office lands in one place, is assigned automatically, and is chased if nobody replies within a set time.
+No call needed and no obligation. You simply get the report and decide if anything in it is useful.
 
-Who would be the best person to speak to about how your team manages leads today?
+Shall I prepare it for you this week?
 
 Best regards,
 [Your Agency Name] Team
@@ -745,19 +745,19 @@ AI & Automation for Real Estate
 Not relevant? Reply "unsubscribe" and we won't contact you again.
 
 ========================================================================
-#34  IST Real Estate (Dubai) – Priority: Low
+#34  IST Real Estate (Dubai) – Priority: Medium
 TO: info@istrealestate.ae
-SUBJECT: Booking viewings without the back-and-forth
+SUBJECT: Arabic and English replies, around the clock
 ------------------------------------------------------------------------
-Hi IST team,
+Hello IST team,
 
 I came across IST while looking at sales and leasing listings in Business Bay.
 
-I was looking at your listings around Business Bay. I couldn't see a way for clients to book a viewing or consultation online, so I imagine every appointment means a few WhatsApp messages and calls to agree a time.
+Your clients in Business Bay write in both Arabic and English, often outside office hours and often on WhatsApp.
 
-We add simple online booking linked to each agent's calendar, with automatic confirmations and reminders on WhatsApp to cut no-shows.
+We build assistants that reply instantly in either language, answer common questions about units, prices and availability, and pass every serious enquiry to your team with the details already collected.
 
-Would next Tuesday or Wednesday suit for a 15-minute call? Or just reply with any questions.
+Would you be open to a short call next week to see a demo in Arabic and English?
 
 Best regards,
 [Your Agency Name] Team
@@ -813,17 +813,17 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #37  Kaye & Co (Dubai) – Priority: High
 TO: info@kayeandco.ae
-SUBJECT: Try it on one of your listings?
+SUBJECT: Your WhatsApp, on autopilot
 ------------------------------------------------------------------------
-Hi Kaye & Co team,
+Hello Kaye & Co team,
 
 I came across Kaye & Co while looking at sales and leasing listings in Business Bay.
 
-I'll keep this short. I'd like to set up a free demo assistant for one of your current listings, so you can see exactly how it answers buyers and tenants and books viewings before you decide anything.
+I noticed WhatsApp is front and centre on your website. That's the right call in the UAE, but it also means your agents' phones never stop.
 
-It takes us about a day, needs nothing from your team except a yes, and you can switch it off at any time.
+We automate the busy part: instant replies at any hour, simple qualification questions, viewing reminders, and routing each lead to the right agent, while your team keeps the personal conversations.
 
-Interested in giving it a try?
+Would it help if I sent you a 2-minute video showing how this would look with one of your current listings?
 
 Best regards,
 [Your Agency Name] Team
@@ -835,7 +835,7 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #38  Keltandco Realty (Dubai) – Priority: Low
 TO: info@keltandcorealty.com
-SUBJECT: Viewings at Keltandco: a quick idea
+SUBJECT: Booking viewings without the back-and-forth
 ------------------------------------------------------------------------
 Hi Keltandco team,
 
@@ -857,17 +857,17 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #39  KUN Real Estate (Dubai) – Priority: Medium
 TO: info@kun.ae
-SUBJECT: A free report for KUN
+SUBJECT: Try it on one of your listings?
 ------------------------------------------------------------------------
 Hi KUN team,
 
 I came across KUN while looking at luxury listings on Sheikh Zayed Road.
 
-I'd like to offer you something free: a one-page report on how your website and WhatsApp handle a new enquiry, from first message to booked viewing, compared with the fastest agencies in Dubai.
+I'll keep this short. I'd like to set up a free demo assistant for one of your current listings, so you can see exactly how it answers buyers and tenants and books viewings before you decide anything.
 
-No call needed and no obligation. You simply get the report and decide if anything in it is useful.
+It takes us about a day, needs nothing from your team except a yes, and you can switch it off at any time.
 
-Shall I prepare it for you this week?
+Interested in giving it a try?
 
 Best regards,
 [Your Agency Name] Team
@@ -923,7 +923,7 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #42  MENE Real Estate (Dubai) – Priority: High
 TO: contact@menerealestate.com
-SUBJECT: Arabic and English replies, around the clock
+SUBJECT: 24/7 replies in Arabic and English for MENE
 ------------------------------------------------------------------------
 Hello MENE team,
 
@@ -989,7 +989,7 @@ AI & Automation for Real Estate
 Not relevant? Reply "unsubscribe" and we won't contact you again.
 
 ========================================================================
-#45  MSA Dubai Properties (Dubai) – Priority: Medium
+#45  MSA Dubai Properties (Dubai) – Priority: High
 TO: info@msadubaiproperties.com
 SUBJECT: MSA Dubai: capturing owner leads
 ------------------------------------------------------------------------
@@ -1013,7 +1013,7 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #46  Olat Properties (Dubai) – Priority: High
 TO: info@olatproperties.com
-SUBJECT: 24/7 replies in Arabic and English for Olat
+SUBJECT: Arabic and English replies, around the clock
 ------------------------------------------------------------------------
 Hello Olat team,
 
@@ -1055,19 +1055,19 @@ AI & Automation for Real Estate
 Not relevant? Reply "unsubscribe" and we won't contact you again.
 
 ========================================================================
-#48  Prima Luxury (Dubai) – Priority: Low
+#48  Prima Luxury (Dubai) – Priority: Medium
 TO: info@primaluxury.com
-SUBJECT: Fewer calls to arrange viewings
+SUBJECT: Free lead-response check for Prima Luxury
 ------------------------------------------------------------------------
 Hi Prima Luxury team,
 
 I came across Prima Luxury while looking at luxury listings on Sheikh Zayed Road.
 
-I was looking at your listings around Sheikh Zayed Road. I couldn't see a way for clients to book a viewing or consultation online, so I imagine every appointment means a few WhatsApp messages and calls to agree a time.
+I'd like to offer you something free: a one-page report on how your website and WhatsApp handle a new enquiry, from first message to booked viewing, compared with the fastest agencies in Dubai.
 
-We add simple online booking linked to each agent's calendar, with automatic confirmations and reminders on WhatsApp to cut no-shows.
+No call needed and no obligation. You simply get the report and decide if anything in it is useful.
 
-Would next Tuesday or Wednesday suit for a 15-minute call? Or just reply with any questions.
+Shall I prepare it for you this week?
 
 Best regards,
 [Your Agency Name] Team
@@ -1101,17 +1101,17 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #50  Real Keyper (Dubai) – Priority: High
 TO: hello@realkeyper.com
-SUBJECT: Arabic and English replies, around the clock
+SUBJECT: "Is the AC fixed yet?" x 30
 ------------------------------------------------------------------------
-Hello Real Keyper team,
+Hi Real Keyper team,
 
 I came across Real Keyper while looking at property management and leasing work in Al Barsha.
 
-Your clients in Al Barsha write in both Arabic and English, often outside office hours and often on WhatsApp.
+For a leasing and property management team, much of the day goes on the same questions: maintenance updates, cheque dates, renewals, Ejari paperwork and "is the unit still available?"
 
-We build assistants that reply instantly in either language, answer common questions about units, prices and availability, and pass every serious enquiry to your team with the details already collected.
+We build assistants that answer tenants and owners 24/7 on WhatsApp and your website, log maintenance requests with photos, and send owners automatic updates. Your team steps in only when it matters.
 
-Would you be open to a short call next week to see a demo in Arabic and English?
+Roughly how many hours a week does your team spend on these routine messages?
 
 Best regards,
 [Your Agency Name] Team
@@ -1145,17 +1145,17 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #52  Rich Property (Dubai) – Priority: Low
 TO: invest@richproperty.ae
-SUBJECT: Free lead-response check for Rich
+SUBJECT: 24/7 replies in Arabic and English for Rich
 ------------------------------------------------------------------------
-Hi Rich team,
+Hello Rich team,
 
 I came across Rich while looking at luxury listings in Business Bay. I like the boutique, personal approach.
 
-I'd like to offer you something free: a one-page report on how your website and WhatsApp handle a new enquiry, from first message to booked viewing, compared with the fastest agencies in Dubai.
+Your clients in Business Bay write in both Arabic and English, often outside office hours and often on WhatsApp.
 
-No call needed and no obligation. You simply get the report and decide if anything in it is useful.
+We build assistants that reply instantly in either language, answer common questions about units, prices and availability, and pass every serious enquiry to your team with the details already collected.
 
-Shall I prepare it for you this week?
+Would you be open to a short call next week to see a demo in Arabic and English?
 
 Best regards,
 [Your Agency Name] Team
@@ -1167,19 +1167,17 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #53  Roots Land Real Estate (Dubai) – Priority: Medium
 TO: inq@rootsland.com
-SUBJECT: Roots Land: late-night enquiries
+SUBJECT: Viewings at Roots Land: a quick idea
 ------------------------------------------------------------------------
 Hi Roots Land team,
 
 I came across Roots Land while looking at sales and leasing listings in Business Bay. Being active since 2007 says a lot about your reputation.
 
-Quick question: when a buyer enquires about one of your Business Bay listings on Bayut or Property Finder at 11pm, how long until they hear back?
+I was looking at your listings around Business Bay. I couldn't see a way for clients to book a viewing or consultation online, so I imagine every appointment means a few WhatsApp messages and calls to agree a time.
 
-In Dubai the first agent to reply usually gets the viewing. I couldn't see an automated assistant on your website, so I'm guessing late enquiries wait for the morning.
+We add simple online booking linked to each agent's calendar, with automatic confirmations and reminders on WhatsApp to cut no-shows.
 
-We set up AI assistants that reply on WhatsApp within seconds, in English or Arabic, ask the key questions (budget, area, move-in date) and hand your agents a qualified lead.
-
-Is speed-to-lead something you're working on at the moment, or not a priority right now?
+Would next Tuesday or Wednesday suit for a 15-minute call? Or just reply with any questions.
 
 Best regards,
 [Your Agency Name] Team
@@ -1235,17 +1233,17 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #56  Societe Real Estate (Dubai) – Priority: Medium
 TO: info@societerealestate.com
-SUBJECT: 24/7 replies in Arabic and English for Societe
+SUBJECT: Your overseas buyers are awake at 3am (UAE time)
 ------------------------------------------------------------------------
-Hello Societe team,
+Hi Societe team,
 
 I came across Societe while looking at luxury listings in Al Quoz 1. I like the boutique, personal approach.
 
-Your clients in Al Quoz 1 write in both Arabic and English, often outside office hours and often on WhatsApp.
+Many of your buyers are probably in London, Europe, Russia or Asia. That means a lot of enquiries arrive while your office in Al Quoz 1 is closed.
 
-We build assistants that reply instantly in either language, answer common questions about units, prices and availability, and pass every serious enquiry to your team with the details already collected.
+We set up AI assistants that answer those investors instantly in their own language, share brochures and payment plans, and book a call with your agent for the next morning.
 
-Would you be open to a short call next week to see a demo in Arabic and English?
+Is overseas lead response something you'd like to improve in 2027?
 
 Best regards,
 [Your Agency Name] Team
@@ -1257,7 +1255,7 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #57  Stay Group (Dubai) – Priority: High
 TO: info@staygroup.ae
-SUBJECT: "Is the AC fixed yet?" x 30
+SUBJECT: Fewer routine tenant messages for Stay Group
 ------------------------------------------------------------------------
 Hi Stay Group team,
 
@@ -1279,17 +1277,19 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #58  The Property Boutique (Dubai) – Priority: High
 TO: hello@thepropertyboutique.ae
-SUBJECT: Your overseas buyers are awake at 3am (UAE time)
+SUBJECT: The Property Boutique: late-night enquiries
 ------------------------------------------------------------------------
 Hi The Property Boutique team,
 
 I came across The Property Boutique while looking at luxury listings in Business Bay. I like the boutique, personal approach.
 
-Many of your buyers are probably in London, Europe, Russia or Asia. That means a lot of enquiries arrive while your office in Business Bay is closed.
+Quick question: when a buyer enquires about one of your Business Bay listings on Bayut or Property Finder at 11pm, how long until they hear back?
 
-We set up AI assistants that answer those investors instantly in their own language, share brochures and payment plans, and book a call with your agent for the next morning.
+In Dubai the first agent to reply usually gets the viewing. I couldn't see an automated assistant on your website, so I'm guessing late enquiries wait for the morning.
 
-Is overseas lead response something you'd like to improve in 2027?
+We set up AI assistants that reply on WhatsApp within seconds, in English or Arabic, ask the key questions (budget, area, move-in date) and hand your agents a qualified lead.
+
+Is speed-to-lead something you're working on at the moment, or not a priority right now?
 
 Best regards,
 [Your Agency Name] Team
@@ -1345,7 +1345,7 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #61  TurnKey Properties (Dubai) – Priority: High
 TO: info@turnkeyproperties.ae
-SUBJECT: Fewer routine tenant messages for TurnKey
+SUBJECT: Owner updates without the admin
 ------------------------------------------------------------------------
 Hi TurnKey team,
 
@@ -1389,19 +1389,17 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #63  We Are Property (Dubai) – Priority: High
 TO: office@weareproperty.com
-SUBJECT: Your 11pm Property Finder leads
+SUBJECT: Fewer calls to arrange viewings
 ------------------------------------------------------------------------
 Hi We Are team,
 
 I came across We Are while looking at sales and leasing listings in Arabian Ranches 3. Focusing on one community is a smart way to stand out.
 
-Quick question: when a buyer enquires about one of your Arabian Ranches 3 listings on Bayut or Property Finder at 11pm, how long until they hear back?
+I was looking at your listings around Arabian Ranches 3. I couldn't see a way for clients to book a viewing or consultation online, so I imagine every appointment means a few WhatsApp messages and calls to agree a time.
 
-In Dubai the first agent to reply usually gets the viewing. I couldn't see an automated assistant on your website, so I'm guessing late enquiries wait for the morning.
+We add simple online booking linked to each agent's calendar, with automatic confirmations and reminders on WhatsApp to cut no-shows.
 
-We set up AI assistants that reply on WhatsApp within seconds, in English or Arabic, ask the key questions (budget, area, move-in date) and hand your agents a qualified lead.
-
-Is speed-to-lead something you're working on at the moment, or not a priority right now?
+Would next Tuesday or Wednesday suit for a 15-minute call? Or just reply with any questions.
 
 Best regards,
 [Your Agency Name] Team
@@ -1435,7 +1433,7 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #65  A2Z Solutions (Abu Dhabi) – Priority: High
 TO: admin@a2zsolutions.ae
-SUBJECT: Owner updates without the admin
+SUBJECT: "Is the AC fixed yet?" x 30
 ------------------------------------------------------------------------
 Hi A2Z Solutions team,
 
@@ -1499,7 +1497,7 @@ AI & Automation for Real Estate
 Not relevant? Reply "unsubscribe" and we won't contact you again.
 
 ========================================================================
-#68  Deans Real Estate (Abu Dhabi) – Priority: Medium
+#68  Deans Real Estate (Abu Dhabi) – Priority: High
 TO: info@deansre.com
 SUBJECT: Deans: capturing owner leads
 ------------------------------------------------------------------------
@@ -1545,11 +1543,35 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #70  Expora Realty (Abu Dhabi) – Priority: High
 TO: info@exporarealty.com
-SUBJECT: Expora: getting more from WhatsApp
+SUBJECT: Your 11pm Property Finder leads
 ------------------------------------------------------------------------
-Hello Expora team,
+Hi Expora team,
 
 I came across Expora while looking at sales and leasing listings in Abu Dhabi.
+
+Quick question: when a buyer enquires about one of your Abu Dhabi listings on Bayut or Property Finder at 11pm, how long until they hear back?
+
+In Dubai the first agent to reply usually gets the viewing. I couldn't see an automated assistant on your website, so I'm guessing late enquiries wait for the morning.
+
+We set up AI assistants that reply on WhatsApp within seconds, in English or Arabic, ask the key questions (budget, area, move-in date) and hand your agents a qualified lead.
+
+Is speed-to-lead something you're working on at the moment, or not a priority right now?
+
+Best regards,
+[Your Agency Name] Team
+AI & Automation for Real Estate
+[yourwebsite.com] | [phone number]
+
+Not relevant? Reply "unsubscribe" and we won't contact you again.
+
+========================================================================
+#71  Gravity Real Estate (Abu Dhabi) – Priority: High
+TO: info@gravity-re.com
+SUBJECT: Gravity: getting more from WhatsApp
+------------------------------------------------------------------------
+Hello Gravity team,
+
+I came across Gravity while looking at sales and leasing listings on Al Reem Island.
 
 I noticed WhatsApp is front and centre on your website. That's the right call in the UAE, but it also means your agents' phones never stop.
 
@@ -1565,29 +1587,7 @@ AI & Automation for Real Estate
 Not relevant? Reply "unsubscribe" and we won't contact you again.
 
 ========================================================================
-#71  Gravity Real Estate (Abu Dhabi) – Priority: High
-TO: info@gravity-re.com
-SUBJECT: Free demo for Gravity?
-------------------------------------------------------------------------
-Hi Gravity team,
-
-I came across Gravity while looking at sales and leasing listings on Al Reem Island.
-
-I'll keep this short. I'd like to set up a free demo assistant for one of your current listings, so you can see exactly how it answers buyers and tenants and books viewings before you decide anything.
-
-It takes us about a day, needs nothing from your team except a yes, and you can switch it off at any time.
-
-Interested in giving it a try?
-
-Best regards,
-[Your Agency Name] Team
-AI & Automation for Real Estate
-[yourwebsite.com] | [phone number]
-
-Not relevant? Reply "unsubscribe" and we won't contact you again.
-
-========================================================================
-#72  Hero Real Estate (Abu Dhabi) – Priority: Medium
+#72  Hero Real Estate (Abu Dhabi) – Priority: High
 TO: info@herorealestate.ae
 SUBJECT: Hero: qualifying off-plan leads faster
 ------------------------------------------------------------------------
@@ -1614,17 +1614,17 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #73  La Maison Real Estate (Abu Dhabi) – Priority: Medium
 TO: info@lamaison-re.com
-SUBJECT: More landlord and seller leads from your website
+SUBJECT: Free demo for La Maison?
 ------------------------------------------------------------------------
-Hello La Maison team,
+Hi La Maison team,
 
 I came across La Maison while looking at sales and leasing listings in Al Danah.
 
-Most agencies' websites are built for buyers and tenants. The most valuable leads, though, are owners who want to sell or rent out.
+I'll keep this short. I'd like to set up a free demo assistant for one of your current listings, so you can see exactly how it answers buyers and tenants and books viewings before you decide anything.
 
-I couldn't see a valuation request on your website. We add a simple "What's my property worth?" flow using recent transaction data, which captures owner details and sends them straight to your team on WhatsApp.
+It takes us about a day, needs nothing from your team except a yes, and you can switch it off at any time.
 
-Would that be useful for La Maison? Happy to send an example.
+Interested in giving it a try?
 
 Best regards,
 [Your Agency Name] Team
@@ -1680,17 +1680,17 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #76  Remal Properties (Abu Dhabi) – Priority: High
 TO: info@remalproperties.ae
-SUBJECT: "Is the AC fixed yet?" x 30
+SUBJECT: Arabic and English replies, around the clock
 ------------------------------------------------------------------------
-Hi Remal team,
+Hello Remal team,
 
 I came across Remal while looking at property management and leasing work in Al Falah Street.
 
-For a leasing and property management team, much of the day goes on the same questions: maintenance updates, cheque dates, renewals, Tawtheeq paperwork and "is the unit still available?"
+Your clients in Al Falah Street write in both Arabic and English, often outside office hours and often on WhatsApp.
 
-We build assistants that answer tenants and owners 24/7 on WhatsApp and your website, log maintenance requests with photos, and send owners automatic updates. Your team steps in only when it matters.
+We build assistants that reply instantly in either language, answer common questions about units, prices and availability, and pass every serious enquiry to your team with the details already collected.
 
-Roughly how many hours a week does your team spend on these routine messages?
+Would you be open to a short call next week to see a demo in Arabic and English?
 
 Best regards,
 [Your Agency Name] Team
@@ -1747,19 +1747,19 @@ AI & Automation for Real Estate
 Not relevant? Reply "unsubscribe" and we won't contact you again.
 
 ========================================================================
-#79  VIP Properties (Abu Dhabi) – Priority: Medium
+#79  VIP Properties (Abu Dhabi) – Priority: High
 TO: info@vipuae.ae
-SUBJECT: Viewings at VIP: a quick idea
+SUBJECT: More landlord and seller leads from your website
 ------------------------------------------------------------------------
-Hi VIP team,
+Hello VIP team,
 
 I came across VIP while looking at sales and leasing listings on Corniche.
 
-I was looking at your listings around Corniche. I couldn't see a way for clients to book a viewing or consultation online, so I imagine every appointment means a few WhatsApp messages and calls to agree a time.
+Most agencies' websites are built for buyers and tenants. The most valuable leads, though, are owners who want to sell or rent out.
 
-We add simple online booking linked to each agent's calendar, with automatic confirmations and reminders on WhatsApp to cut no-shows.
+I couldn't see a valuation request on your website. We add a simple "What's my property worth?" flow using recent transaction data, which captures owner details and sends them straight to your team on WhatsApp.
 
-Would next Tuesday or Wednesday suit for a 15-minute call? Or just reply with any questions.
+Would that be useful for VIP? Happy to send an example.
 
 Best regards,
 [Your Agency Name] Team
@@ -1840,17 +1840,17 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #83  Al Waleed Real Estate (Sharjah) – Priority: High
 TO: info@alwaleedrealestate.net
-SUBJECT: Arabic and English replies, around the clock
+SUBJECT: Fewer routine tenant messages for Al Waleed
 ------------------------------------------------------------------------
-Hello Al Waleed team,
+Hi Al Waleed team,
 
 I came across Al Waleed while looking at property management and leasing work in Muwaileh Commercial.
 
-Your clients in Muwaileh Commercial write in both Arabic and English, often outside office hours and often on WhatsApp.
+For a leasing and property management team, much of the day goes on the same questions: maintenance updates, cheque dates, renewals, Ejari paperwork and "is the unit still available?"
 
-We build assistants that reply instantly in either language, answer common questions about units, prices and availability, and pass every serious enquiry to your team with the details already collected.
+We build assistants that answer tenants and owners 24/7 on WhatsApp and your website, log maintenance requests with photos, and send owners automatic updates. Your team steps in only when it matters.
 
-Would you be open to a short call next week to see a demo in Arabic and English?
+Roughly how many hours a week does your team spend on these routine messages?
 
 Best regards,
 [Your Agency Name] Team
@@ -1860,37 +1860,15 @@ AI & Automation for Real Estate
 Not relevant? Reply "unsubscribe" and we won't contact you again.
 
 ========================================================================
-#84  Alshemoukh Real Estate (Sharjah) – Priority: Medium
+#84  Alshemoukh Real Estate (Sharjah) – Priority: High
 TO: info@alshemoukhrealestate.com
-SUBJECT: Try it on one of your listings?
+SUBJECT: Who replies first wins the viewing
 ------------------------------------------------------------------------
 Hi Alshemoukh team,
 
 I came across Alshemoukh while looking at sales and leasing listings in Al Khan.
 
-I'll keep this short. I'd like to set up a free demo assistant for one of your current listings, so you can see exactly how it answers buyers and tenants and books viewings before you decide anything.
-
-It takes us about a day, needs nothing from your team except a yes, and you can switch it off at any time.
-
-Interested in giving it a try?
-
-Best regards,
-[Your Agency Name] Team
-AI & Automation for Real Estate
-[yourwebsite.com] | [phone number]
-
-Not relevant? Reply "unsubscribe" and we won't contact you again.
-
-========================================================================
-#85  Aqarcom Real Estate (Sharjah) – Priority: High
-TO: hello@aqarcomuae.com
-SUBJECT: Who replies first wins the viewing
-------------------------------------------------------------------------
-Hi Aqarcom team,
-
-I came across Aqarcom while looking at sales and leasing listings in Al Mamzar.
-
-Quick question: when a buyer enquires about one of your Al Mamzar listings on Bayut or Property Finder at 11pm, how long until they hear back?
+Quick question: when a buyer enquires about one of your Al Khan listings on Bayut or Property Finder at 11pm, how long until they hear back?
 
 In Dubai the first agent to reply usually gets the viewing. I couldn't see an automated assistant on your website, so I'm guessing late enquiries wait for the morning.
 
@@ -1906,13 +1884,13 @@ AI & Automation for Real Estate
 Not relevant? Reply "unsubscribe" and we won't contact you again.
 
 ========================================================================
-#86  Daark Real Estate (Sharjah) – Priority: High
-TO: info@daark.ae
+#85  Aqarcom Real Estate (Sharjah) – Priority: High
+TO: hello@aqarcomuae.com
 SUBJECT: Your WhatsApp, on autopilot
 ------------------------------------------------------------------------
-Hello Daark team,
+Hello Aqarcom team,
 
-I came across Daark while looking at sales and leasing listings in Al Nahda 1. Running more than one office is no small thing.
+I came across Aqarcom while looking at sales and leasing listings in Al Mamzar.
 
 I noticed WhatsApp is front and centre on your website. That's the right call in the UAE, but it also means your agents' phones never stop.
 
@@ -1928,19 +1906,41 @@ AI & Automation for Real Estate
 Not relevant? Reply "unsubscribe" and we won't contact you again.
 
 ========================================================================
+#86  Daark Real Estate (Sharjah) – Priority: High
+TO: info@daark.ae
+SUBJECT: One pipeline for all Daark offices
+------------------------------------------------------------------------
+Hello Daark team,
+
+I came across Daark while looking at sales and leasing listings in Al Nahda 1. Running more than one office is no small thing.
+
+With more than one office, leads arrive through several WhatsApp numbers, portals, email and phone lines. It gets hard to see who followed up with whom, and good leads go quiet.
+
+We set up a simple CRM pipeline where every enquiry from every office lands in one place, is assigned automatically, and is chased if nobody replies within a set time.
+
+Who would be the best person to speak to about how your team manages leads today?
+
+Best regards,
+[Your Agency Name] Team
+AI & Automation for Real Estate
+[yourwebsite.com] | [phone number]
+
+Not relevant? Reply "unsubscribe" and we won't contact you again.
+
+========================================================================
 #87  Rayhan Real Estate (Sharjah) – Priority: High
 TO: info@rayhan.ae
-SUBJECT: Fewer routine tenant messages for Rayhan
+SUBJECT: 24/7 replies in Arabic and English for Rayhan
 ------------------------------------------------------------------------
-Hi Rayhan team,
+Hello Rayhan team,
 
 I came across Rayhan while looking at property management and leasing work in Al Taawun. Focusing on one community is a smart way to stand out.
 
-For a leasing and property management team, much of the day goes on the same questions: maintenance updates, cheque dates, renewals, Ejari paperwork and "is the unit still available?"
+Your clients in Al Taawun write in both Arabic and English, often outside office hours and often on WhatsApp.
 
-We build assistants that answer tenants and owners 24/7 on WhatsApp and your website, log maintenance requests with photos, and send owners automatic updates. Your team steps in only when it matters.
+We build assistants that reply instantly in either language, answer common questions about units, prices and availability, and pass every serious enquiry to your team with the details already collected.
 
-Roughly how many hours a week does your team spend on these routine messages?
+Would you be open to a short call next week to see a demo in Arabic and English?
 
 Best regards,
 [Your Agency Name] Team
@@ -1974,17 +1974,17 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #89  Al Hulm Real Estate (Ajman) – Priority: High
 TO: alhulmrealestate@gmail.com
-SUBJECT: Free lead-response check for Al Hulm
+SUBJECT: Try it on one of your listings?
 ------------------------------------------------------------------------
 Hi Al Hulm team,
 
 I came across Al Hulm while looking at sales and leasing listings in Al Rashidiya 3.
 
-I'd like to offer you something free: a one-page report on how your website and WhatsApp handle a new enquiry, from first message to booked viewing, compared with the fastest agencies in Ajman.
+I'll keep this short. I'd like to set up a free demo assistant for one of your current listings, so you can see exactly how it answers buyers and tenants and books viewings before you decide anything.
 
-No call needed and no obligation. You simply get the report and decide if anything in it is useful.
+It takes us about a day, needs nothing from your team except a yes, and you can switch it off at any time.
 
-Shall I prepare it for you this week?
+Interested in giving it a try?
 
 Best regards,
 [Your Agency Name] Team
@@ -1994,9 +1994,9 @@ AI & Automation for Real Estate
 Not relevant? Reply "unsubscribe" and we won't contact you again.
 
 ========================================================================
-#90  City Walk Real Estate (Ajman) – Priority: Low
+#90  City Walk Real Estate (Ajman) – Priority: Medium
 TO: info@citywalkrealestatellc.com
-SUBJECT: Fewer calls to arrange viewings
+SUBJECT: Viewings at City Walk: a quick idea
 ------------------------------------------------------------------------
 Hi City Walk team,
 
@@ -2038,19 +2038,19 @@ AI & Automation for Real Estate
 Not relevant? Reply "unsubscribe" and we won't contact you again.
 
 ========================================================================
-#92  IM Properties (Ajman) – Priority: Low
+#92  IM Properties (Ajman) – Priority: Medium
 TO: info@improperties.ae
-SUBJECT: One pipeline for all IM offices
+SUBJECT: Free lead-response check for IM
 ------------------------------------------------------------------------
-Hello IM team,
+Hi IM team,
 
 I came across IM while looking at sales and leasing listings in Al Rashidiya 1. Running more than one office is no small thing.
 
-With more than one office, leads arrive through several WhatsApp numbers, portals, email and phone lines. It gets hard to see who followed up with whom, and good leads go quiet.
+I'd like to offer you something free: a one-page report on how your website and WhatsApp handle a new enquiry, from first message to booked viewing, compared with the fastest agencies in Ajman.
 
-We set up a simple CRM pipeline where every enquiry from every office lands in one place, is assigned automatically, and is chased if nobody replies within a set time.
+No call needed and no obligation. You simply get the report and decide if anything in it is useful.
 
-Who would be the best person to speak to about how your team manages leads today?
+Shall I prepare it for you this week?
 
 Best regards,
 [Your Agency Name] Team
@@ -2106,17 +2106,19 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #95  Mayfair Real Estate (Ajman) – Priority: High
 TO: info@mayfair-real-estate.com
-SUBJECT: 24/7 replies in Arabic and English for Mayfair
+SUBJECT: Mayfair: late-night enquiries
 ------------------------------------------------------------------------
-Hello Mayfair team,
+Hi Mayfair team,
 
 I came across Mayfair while looking at sales and leasing listings in Al Muwaihat 3.
 
-Your clients in Al Muwaihat 3 write in both Arabic and English, often outside office hours and often on WhatsApp.
+Quick question: when a buyer enquires about one of your Al Muwaihat 3 listings on Bayut or Property Finder at 11pm, how long until they hear back?
 
-We build assistants that reply instantly in either language, answer common questions about units, prices and availability, and pass every serious enquiry to your team with the details already collected.
+In Dubai the first agent to reply usually gets the viewing. I couldn't see an automated assistant on your website, so I'm guessing late enquiries wait for the morning.
 
-Would you be open to a short call next week to see a demo in Arabic and English?
+We set up AI assistants that reply on WhatsApp within seconds, in English or Arabic, ask the key questions (budget, area, move-in date) and hand your agents a qualified lead.
+
+Is speed-to-lead something you're working on at the moment, or not a priority right now?
 
 Best regards,
 [Your Agency Name] Team
@@ -2126,7 +2128,7 @@ AI & Automation for Real Estate
 Not relevant? Reply "unsubscribe" and we won't contact you again.
 
 ========================================================================
-#96  AMA Properties (Ras Al Khaimah) – Priority: Low
+#96  AMA Properties (Ras Al Khaimah) – Priority: Medium
 TO: info@amaproperties.ae
 SUBJECT: Handling the next launch rush
 ------------------------------------------------------------------------
@@ -2153,19 +2155,17 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #97  Diplomatic Properties (Ras Al Khaimah) – Priority: High
 TO: info@diplomaticproperties.com
-SUBJECT: Diplomatic: late-night enquiries
+SUBJECT: Diplomatic: getting more from WhatsApp
 ------------------------------------------------------------------------
-Hi Diplomatic team,
+Hello Diplomatic team,
 
 I came across Diplomatic while looking at sales and leasing listings in Julphar Towers.
 
-Quick question: when a buyer enquires about one of your Julphar Towers listings on Bayut or Property Finder at 11pm, how long until they hear back?
+I noticed WhatsApp is front and centre on your website. That's the right call in the UAE, but it also means your agents' phones never stop.
 
-In Dubai the first agent to reply usually gets the viewing. I couldn't see an automated assistant on your website, so I'm guessing late enquiries wait for the morning.
+We automate the busy part: instant replies at any hour, simple qualification questions, viewing reminders, and routing each lead to the right agent, while your team keeps the personal conversations.
 
-We set up AI assistants that reply on WhatsApp within seconds, in English or Arabic, ask the key questions (budget, area, move-in date) and hand your agents a qualified lead.
-
-Is speed-to-lead something you're working on at the moment, or not a priority right now?
+Would it help if I sent you a 2-minute video showing how this would look with one of your current listings?
 
 Best regards,
 [Your Agency Name] Team
@@ -2177,17 +2177,17 @@ Not relevant? Reply "unsubscribe" and we won't contact you again.
 ========================================================================
 #98  Sultan Property (Ras Al Khaimah) – Priority: High
 TO: info@sultan-property.com
-SUBJECT: Sultan: getting more from WhatsApp
+SUBJECT: Fewer calls to arrange viewings
 ------------------------------------------------------------------------
-Hello Sultan team,
+Hi Sultan team,
 
 I came across Sultan while looking at sales and leasing listings in Al Hamra Village.
 
-I noticed WhatsApp is front and centre on your website. That's the right call in the UAE, but it also means your agents' phones never stop.
+I was looking at your listings around Al Hamra Village. I couldn't see a way for clients to book a viewing or consultation online, so I imagine every appointment means a few WhatsApp messages and calls to agree a time.
 
-We automate the busy part: instant replies at any hour, simple qualification questions, viewing reminders, and routing each lead to the right agent, while your team keeps the personal conversations.
+We add simple online booking linked to each agent's calendar, with automatic confirmations and reminders on WhatsApp to cut no-shows.
 
-Would it help if I sent you a 2-minute video showing how this would look with one of your current listings?
+Would next Tuesday or Wednesday suit for a 15-minute call? Or just reply with any questions.
 
 Best regards,
 [Your Agency Name] Team
