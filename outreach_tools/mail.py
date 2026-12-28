@@ -46,7 +46,7 @@ def hook_fr(l,f,v):
     if sp: a+=[f" Votre positionnement sur {sp[0]} est clair et bien présenté."," J'ai remarqué que vous travaillez beaucoup sur "+sp[0]+".",f" Se spécialiser dans {sp[0]} est une bonne façon de se démarquer à {c}."][v%3]
     return a
 def obs_fr(l,f,serv,v):
-    if serv=='Website Development' and f['yr']: return f"Petite remarque en passant : le pied de page de votre site affiche encore « © {f['yr']} ». Pour un acheteur qui découvre l'agence en ligne, ce genre de détail peut donner l'impression que le site n'est plus mis à jour."
+    if serv=='Website Development' and f['yr'] and f['yr']<=2021: return f"Petite remarque en passant : le pied de page de votre site affiche encore « © {f['yr']} ». Pour un acheteur qui découvre l'agence en ligne, ce genre de détail peut donner l'impression que le site n'est plus mis à jour."
     if serv=='Website Development': return "Petite remarque en passant : votre site ne s'ouvre pas en HTTPS, et certains navigateurs l'affichent comme « non sécurisé ». Cela peut freiner un visiteur avant même qu'il voie vos biens."
     if f['wa'] and not f['chat']: return ["J'ai vu que WhatsApp est mis en avant sur votre site. C'est le bon réflexe au Maroc, mais cela veut aussi dire que les téléphones de votre équipe sonnent du matin au soir.","Votre bouton WhatsApp est bien visible, ce qui est une très bonne chose. La question, c'est ce qui se passe quand un message arrive à 22h ou un dimanche."][v%2]
     if f['chat']: return "J'ai vu que vous proposez déjà un chat sur votre site, donc vous êtes clairement attentifs à la réactivité."
@@ -97,7 +97,7 @@ def hook_en(l,f,v):
     if sp: a+=[f" Your focus on {sp[0]} comes across clearly.",f" I noticed you do a lot of work in {sp[0]}.",f" Specialising in {sp[0]} is a smart way to stand out in {c}."][v%3]
     return a
 def obs_en(l,f,serv,v):
-    if serv=='Website Development' and f['yr']: return f"A small thing I noticed: your website footer still shows \"© {f['yr']}\". For a buyer meeting your agency online for the first time, that can make the site look like it is no longer updated."
+    if serv=='Website Development' and f['yr'] and f['yr']<=2021: return f"A small thing I noticed: your website footer still shows \"© {f['yr']}\". For a buyer meeting your agency online for the first time, that can make the site look like it is no longer updated."
     if serv=='Website Development': return "A small thing I noticed: your website doesn't load over HTTPS, so some browsers mark it as \"not secure\". That can put visitors off before they even see your listings."
     if f['wa'] and not f['chat']: return ["I noticed WhatsApp is front and centre on your website. That's the right call in this market, but it also means your agents' phones never stop.","Your WhatsApp button is easy to find, which is great. The question is what happens when a message comes in at 11pm or on a Friday."][v%2]
     if f['chat']: return "I saw you already offer chat on your website, so response speed clearly matters to you."
