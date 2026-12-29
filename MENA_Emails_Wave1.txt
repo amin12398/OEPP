@@ -6623,13 +6623,13 @@ Pas intéressé ? Répondez simplement « désabonnement » et nous ne vous reco
 
 ======================================================================
 
-#267 | Day 2 (29 Dec) | UAE - Dubai | PRIMROSE Real Estate | AI Customer Support
+#267 | Day 2 (29 Dec) | UAE - Dubai | Primrose Real Estate | AI Customer Support
 To: info@primrose.com
-Subject: An idea for the PRIMROSE Real Estate team
+Subject: An idea for the Primrose Real Estate team
 
-Hi PRIMROSE Real Estate team,
+Hi Primrose Real Estate team,
 
-I came across PRIMROSE Real Estate while looking at real estate agencies in Dubai. Specialising in property management and leasing is a smart way to stand out in Dubai.
+I came across Primrose Real Estate while looking at real estate agencies in Dubai. Specialising in property management and leasing is a smart way to stand out in Dubai.
 
 I couldn't find a way to book a viewing online on your website. Everything seems to go through a call or a message.
 
@@ -6681,11 +6681,11 @@ Bonjour l'équipe Injaz Immo,
 
 J'ai découvert Injaz Immo en faisant des recherches sur le marché immobilier à Essaouira. J'ai remarqué que vous travaillez beaucoup sur les riads et biens de caractère.
 
-Petite remarque en passant : le pied de page de votre site affiche encore « © 2026 ». Pour un acheteur qui découvre l'agence en ligne, ce genre de détail peut donner l'impression que le site n'est plus mis à jour.
+Petite remarque en passant : votre site ne s'ouvre pas en HTTPS, et certains navigateurs l'affichent comme « non sécurisé ». Cela peut freiner un visiteur avant même qu'il voie vos biens.
 
 Nous refaisons des sites d'agences modernes, rapides et pensés pour le mobile, avec les biens bien mis en valeur, un formulaire qui qualifie le prospect et une réponse automatique sur WhatsApp.
 
-Comment gérez-vous aujourd'hui les messages qui arrivent le soir et le week-end ?
+Combien de demandes recevez-vous à peu près par semaine ?
 
 Bien cordialement,
 
@@ -6898,13 +6898,13 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#278 | Day 2 (29 Dec) | Egypt - Sharm El Sheikh | Sharm El Sheikh Property (Power Real Estate) | Appointment Booking Automation
+#278 | Day 2 (29 Dec) | Egypt - Sharm El Sheikh | Sharm El Sheikh Property | Appointment Booking Automation
 To: info@sharm-el-sheikh-property.com
-Subject: Online viewing bookings for Sharm El Sheikh Property (Power Real Estate)
+Subject: Online viewing bookings for Sharm El Sheikh Property
 
-Hi Sharm El Sheikh Property (Power Real Estate) team,
+Hi Sharm El Sheikh Property team,
 
-I came across Sharm El Sheikh Property (Power Real Estate) while looking at real estate agencies in Sharm El Sheikh.
+I came across Sharm El Sheikh Property while looking at real estate agencies in Sharm El Sheikh.
 
 I couldn't find a way to book a viewing online on your website. Everything seems to go through a call or a message.
 
@@ -6948,11 +6948,11 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#280 | Day 2 (29 Dec) | Morocco - Essaouira | Karimo Immobilier Real Estate | AI Customer Support
+#280 | Day 2 (29 Dec) | Morocco - Essaouira | Karimo Immobilier | AI Customer Support
 To: info@karimo.net
-Subject: Une idée pour l'équipe de Karimo Immobilier Real Estate
+Subject: Une idée pour l'équipe de Karimo Immobilier
 
-Bonjour l'équipe Karimo Immobilier Real Estate,
+Bonjour l'équipe Karimo Immobilier,
 
 En parcourant les agences immobilières d'Essaouira, votre site a retenu mon attention. Se spécialiser dans la gestion de locations courte durée est une bonne façon de se démarquer à Essaouira.
 
@@ -7106,7 +7106,7 @@ Hi Midline Real Estate team,
 
 Your agency came up while I was looking at brokers in Dubai. Your focus on luxury homes comes across clearly.
 
-A small thing I noticed: your website footer still shows "© 2025". For a buyer meeting your agency online for the first time, that can make the site look like it is no longer updated.
+A small thing I noticed: your website doesn't load over HTTPS, so some browsers mark it as "not secure". That can put visitors off before they even see your listings.
 
 We create up-to-date property websites that load fast on mobile, connect to WhatsApp and let clients book viewings online.
 
@@ -7373,7 +7373,7 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#297 | Day 2 (29 Dec) | UAE - Dubai | First Avenue Real Estate | Website Development
+#297 | Skipped | UAE - Dubai | First Avenue Real Estate | Website Development
 To: info@firstavenue.com
 Subject: The First Avenue Real Estate website and your next clients
 
@@ -7385,7 +7385,7 @@ A small thing I noticed: your website footer still shows "© 2017". For a buyer 
 
 We create up-to-date property websites that load fast on mobile, connect to WhatsApp and let clients book viewings online.
 
-Would you be open to a 15-minute call next week?
+Who would be the right person to talk to about this at your agency?
 
 Best regards,
 
@@ -7448,11 +7448,11 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#300 | Day 2 (29 Dec) | UAE - Dubai | my dubai prop | Website Development
+#300 | Day 2 (29 Dec) | UAE - Dubai | My Dubai Prop | Website Development
 To: admin@mydubaiprop.com
-Subject: my dubai prop: a small note about your site
+Subject: My Dubai Prop: a small note about your site
 
-Hi my dubai prop team,
+Hi My Dubai Prop team,
 
 I was going through agencies active in Dubai and found your website.
 
@@ -7460,7 +7460,7 @@ A small thing I noticed: your website footer still shows "© 2019". For a buyer 
 
 We create up-to-date property websites that load fast on mobile, connect to WhatsApp and let clients book viewings online.
 
-How do you handle the messages that come in at night and at the weekend today?
+Is this something you're working on at the moment, or not a priority right now?
 
 Best regards,
 
@@ -7648,13 +7648,13 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#308 | Day 2 (29 Dec) | UAE - Dubai | Core Real Estate | AI Customer Support
+#308 | Day 2 (29 Dec) | UAE - Dubai | Cushman & Wakefield Core | AI Customer Support
 To: info@cushwake.ae
-Subject: Core Real Estate: answering clients around the clock
+Subject: Cushman & Wakefield Core: answering clients around the clock
 
-Hi Core Real Estate team,
+Hi Cushman & Wakefield Core team,
 
-I came across Core Real Estate while looking at real estate agencies in Dubai. Your focus on property management and leasing comes across clearly.
+I came across Cushman & Wakefield Core while looking at real estate agencies in Dubai. Your focus on property management and leasing comes across clearly.
 
 I noticed WhatsApp is front and centre on your website. That's the right call in this market, but it also means your agents' phones never stop.
 
@@ -7904,13 +7904,13 @@ Subject: The Egypt Real Estate: a small note about your site
 
 Hi The Egypt Real Estate team,
 
-Your agency came up while I was looking at brokers in Cairo. Specialising in luxury homes is a smart way to stand out in Cairo.
+I came across The Egypt Real Estate while looking at real estate agencies in Cairo. Specialising in luxury homes is a smart way to stand out in Cairo.
 
-A small thing I noticed: your website footer still shows "© 2026". For a buyer meeting your agency online for the first time, that can make the site look like it is no longer updated.
+A small thing I noticed: your website doesn't load over HTTPS, so some browsers mark it as "not secure". That can put visitors off before they even see your listings.
 
-We create up-to-date property websites that load fast on mobile, connect to WhatsApp and let clients book viewings online.
+We build modern, fast, mobile-first agency websites, with listings presented properly, an enquiry form that qualifies the lead, and an automatic WhatsApp reply.
 
-How do you handle the messages that come in at night and at the weekend today?
+Would you be open to a 15-minute call next week?
 
 Best regards,
 
@@ -8281,11 +8281,11 @@ Hi Princess Star Real Estate team,
 
 I found Princess Star Real Estate while researching the property market in Dubai.
 
-A small thing I noticed: your website footer still shows "© 2022". For a buyer meeting your agency online for the first time, that can make the site look like it is no longer updated.
+A small thing I noticed: your website doesn't load over HTTPS, so some browsers mark it as "not secure". That can put visitors off before they even see your listings.
 
 We create up-to-date property websites that load fast on mobile, connect to WhatsApp and let clients book viewings online.
 
-Would you be open to a 15-minute call next week?
+Who would be the right person to talk to about this at your agency?
 
 Best regards,
 
@@ -8373,7 +8373,7 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#337 | Day 2 (29 Dec) | Egypt - North Coast | Roaya Real Estate | Website Development
+#337 | Skipped | Egypt - North Coast | Roaya Real Estate | Website Development
 To: sales@roaya-realestate.com
 Subject: The Roaya Real Estate website and your next clients
 
@@ -8650,11 +8650,11 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 #348 | Day 2 (29 Dec) | UAE - Dubai | Ready House Real Estate | Website Development
 To: info@readyhousedubai.com
-Subject: The Ready House Real Estate website and your next clients
+Subject: A note about the Ready House Real Estate website
 
 Hi Ready House Real Estate team,
 
-I came across Ready House Real Estate while looking at real estate agencies in Dubai. I noticed you do a lot of work in commercial property.
+Your agency came up while I was looking at brokers in Dubai. Your focus on commercial property comes across clearly.
 
 A small thing I noticed: your website footer still shows "© 2011". For a buyer meeting your agency online for the first time, that can make the site look like it is no longer updated.
 
@@ -8675,17 +8675,17 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 #349 | Day 2 (29 Dec) | Morocco - Fès | Avision Immobilier | Website Development
 To: contact@avision.ma
-Subject: Le site d'Avision Immobilier et vos futurs clients
+Subject: Une remarque sur le site d'Avision Immobilier
 
 Bonjour l'équipe Avision Immobilier,
 
-Je regardais les agences actives à Fès et je suis arrivé sur le site d'Avision Immobilier. J'ai remarqué que vous travaillez beaucoup sur la gestion locative.
+Je regardais les agences actives à Fès et je suis arrivé sur le site d'Avision Immobilier. Votre positionnement sur la gestion locative est clair et bien présenté.
 
 Petite remarque en passant : le pied de page de votre site affiche encore « © 2012 ». Pour un acheteur qui découvre l'agence en ligne, ce genre de détail peut donner l'impression que le site n'est plus mis à jour.
 
-Nous créons des sites immobiliers récents et rapides sur mobile, reliés à WhatsApp, avec une prise de rendez-vous en ligne pour les visites.
+Nous refaisons des sites d'agences modernes, rapides et pensés pour le mobile, avec les biens bien mis en valeur, un formulaire qui qualifie le prospect et une réponse automatique sur WhatsApp.
 
-Voulez-vous que je vous envoie une courte vidéo de 2 minutes pour vous montrer à quoi cela ressemblerait chez vous ?
+Qui serait la bonne personne à qui en parler dans votre agence ?
 
 Bien cordialement,
 
@@ -8823,19 +8823,19 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#355 | Day 2 (29 Dec) | UAE - Dubai | Metropole Properties | Website Development
+#355 | Day 2 (29 Dec) | UAE - Dubai | Metropole Properties | Business Workflow Automation
 To: info@metropoledubai.com
-Subject: Metropole Properties: a small note about your site
+Subject: An idea for the Metropole Properties team
 
 Hi Metropole Properties team,
 
 I was going through agencies active in Dubai and found your website. Specialising in property management and leasing is a smart way to stand out in Dubai.
 
-A small thing I noticed: your website footer still shows "© 2021". For a buyer meeting your agency online for the first time, that can make the site look like it is no longer updated.
+Your WhatsApp button is easy to find, which is great. The question is what happens when a message comes in at 11pm or on a Friday.
 
-We create up-to-date property websites that load fast on mobile, connect to WhatsApp and let clients book viewings online.
+We connect your tools (WhatsApp, email, spreadsheets or software) so follow-ups, rent reminders and owner updates go out automatically.
 
-Can I put together a short, free review of how your agency handles a new enquiry?
+Would you be open to a 15-minute call next week?
 
 Best regards,
 
@@ -9150,17 +9150,17 @@ Pas intéressé ? Répondez simplement « désabonnement » et nous ne vous reco
 
 #368 | Day 2 (29 Dec) | UAE - Dubai | Midas Real Estate Brokers | Website Development
 To: info@midasdubai.com
-Subject: The Midas Real Estate Brokers website and your next clients
+Subject: Midas Real Estate Brokers: a small note about your site
 
 Hi Midas Real Estate Brokers team,
 
-Your agency came up while I was looking at brokers in Dubai. I noticed you do a lot of work in luxury homes.
+I came across Midas Real Estate Brokers while looking at real estate agencies in Dubai. Specialising in luxury homes is a smart way to stand out in Dubai.
 
-A small thing I noticed: your website footer still shows "© 2015". For a buyer meeting your agency online for the first time, that can make the site look like it is no longer updated.
+A small thing I noticed: your website doesn't load over HTTPS, so some browsers mark it as "not secure". That can put visitors off before they even see your listings.
 
 We build modern, fast, mobile-first agency websites, with listings presented properly, an enquiry form that qualifies the lead, and an automatic WhatsApp reply.
 
-Would you be open to a 15-minute call next week?
+Is this something you're working on at the moment, or not a priority right now?
 
 Best regards,
 
@@ -9298,13 +9298,13 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#374 | Day 2 (29 Dec) | Morocco - Marrakech | Best Villa Marrakech | AI Customer Support
+#374 | Day 2 (29 Dec) | Morocco - Marrakech | Luxury Villa Marrakech | AI Customer Support
 To: contact@luxury-villa-marrakech.com
-Subject: Moins de questions répétitives pour Best Villa Marrakech
+Subject: Moins de questions répétitives pour Luxury Villa Marrakech
 
-Bonjour l'équipe Best Villa Marrakech,
+Bonjour l'équipe Luxury Villa Marrakech,
 
-Je regardais les agences actives à Marrakech et je suis arrivé sur le site de Best Villa Marrakech. J'ai remarqué que vous travaillez beaucoup sur la gestion de locations courte durée.
+Je regardais les agences actives à Marrakech et je suis arrivé sur le site de Luxury Villa Marrakech. J'ai remarqué que vous travaillez beaucoup sur la gestion de locations courte durée.
 
 J'ai vu que WhatsApp est mis en avant sur votre site. C'est le bon réflexe au Maroc, mais cela veut aussi dire que les téléphones de votre équipe sonnent du matin au soir.
 
@@ -9473,13 +9473,13 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#381 | Day 2 (29 Dec) | Morocco - Marrakech | COTE SUD IMMO | AI Customer Support
+#381 | Day 2 (29 Dec) | Morocco - Marrakech | Luxury Estate Marrakech | AI Customer Support
 To: luxuryestatemarrakech@gmail.com
-Subject: Une idée pour l'équipe de COTE SUD IMMO
+Subject: Une idée pour l'équipe de Luxury Estate Marrakech
 
-Bonjour l'équipe COTE SUD IMMO,
+Bonjour l'équipe Luxury Estate Marrakech,
 
-Je regardais les agences actives à Marrakech et je suis arrivé sur le site de COTE SUD IMMO. Se spécialiser dans la gestion de locations courte durée est une bonne façon de se démarquer à Marrakech.
+Je regardais les agences actives à Marrakech et je suis arrivé sur le site de Luxury Estate Marrakech. Se spécialiser dans la gestion de locations courte durée est une bonne façon de se démarquer à Marrakech.
 
 J'ai vu que WhatsApp est mis en avant sur votre site. C'est le bon réflexe au Maroc, mais cela veut aussi dire que les téléphones de votre équipe sonnent du matin au soir.
 
@@ -9598,7 +9598,7 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#386 | Day 2 (29 Dec) | Morocco - Agadir | Ananda Immobilier | Appointment Booking Automation
+#386 | Skipped | Morocco - Agadir | Ananda Immobilier | Appointment Booking Automation
 To: contact@ananda-immobilier-agadir.com
 Subject: Ananda Immobilier : des visites réservées sans appel
 
@@ -9654,13 +9654,13 @@ Subject: The Heritage Group website and your next clients
 
 Hi Heritage Group team,
 
-I was going through agencies active in Dubai and found your website. I noticed you do a lot of work in short-term and holiday rentals.
+I found Heritage Group while researching the property market in Dubai. I noticed you do a lot of work in short-term and holiday rentals.
 
-A small thing I noticed: your website footer still shows "© 2017". For a buyer meeting your agency online for the first time, that can make the site look like it is no longer updated.
+A small thing I noticed: your website doesn't load over HTTPS, so some browsers mark it as "not secure". That can put visitors off before they even see your listings.
 
-We build modern, fast, mobile-first agency websites, with listings presented properly, an enquiry form that qualifies the lead, and an automatic WhatsApp reply.
+We create up-to-date property websites that load fast on mobile, connect to WhatsApp and let clients book viewings online.
 
-Can I put together a short, free review of how your agency handles a new enquiry?
+Would a 2-minute video showing how this would look for your agency be useful?
 
 Best regards,
 
@@ -9673,13 +9673,13 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#389 | Day 2 (29 Dec) | Morocco - Casablanca | BNR IMMO | WhatsApp Business Automation
+#389 | Day 2 (29 Dec) | Morocco - Casablanca | BNR Immo | WhatsApp Business Automation
 To: contact@bnr-immo.ma
-Subject: BNR IMMO : vos messages WhatsApp du soir
+Subject: BNR Immo : vos messages WhatsApp du soir
 
-Bonjour l'équipe BNR IMMO,
+Bonjour l'équipe BNR Immo,
 
-Je suis tombé sur BNR IMMO en cherchant des agences immobilières à Casablanca.
+Je suis tombé sur BNR Immo en cherchant des agences immobilières à Casablanca.
 
 J'ai vu que WhatsApp est mis en avant sur votre site. C'est le bon réflexe au Maroc, mais cela veut aussi dire que les téléphones de votre équipe sonnent du matin au soir.
 
@@ -9823,7 +9823,7 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#395 | Day 2 (29 Dec) | UAE - Dubai | City Tower Real Estate | Business Workflow Automation
+#395 | Skipped | UAE - Dubai | City Tower Real Estate | Business Workflow Automation
 To: info@citytowerrealestate.co
 Subject: City Tower Real Estate: less repetitive admin
 
@@ -9923,17 +9923,17 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#399 | Day 2 (29 Dec) | UAE - Dubai | Options Real Estate | Website Development
+#399 | Day 2 (29 Dec) | UAE - Dubai | Options Real Estate | CRM Implementation
 To: info@optionsrealestate.ae
-Subject: A note about the Options Real Estate website
+Subject: CRM: an idea for Options Real Estate
 
 Hi Options Real Estate team,
 
-I found Options Real Estate while researching the property market in Dubai. Your focus on commercial property comes across clearly.
+Your agency came up while I was looking at brokers in Dubai. Specialising in commercial property is a smart way to stand out in Dubai.
 
-A small thing I noticed: your website footer still shows "© 2014". For a buyer meeting your agency online for the first time, that can make the site look like it is no longer updated.
+I saw you already offer chat on your website, so response speed clearly matters to you.
 
-We build modern, fast, mobile-first agency websites, with listings presented properly, an enquiry form that qualifies the lead, and an automatic WhatsApp reply.
+We help agencies set up a CRM that fits their size: all leads in one place, a clear view per agent, and automatic follow-ups.
 
 Roughly how many enquiries does your team get in a week?
 
@@ -10300,17 +10300,17 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 #414 | Day 2 (29 Dec) | Morocco - Marrakech | Marrakech Connexion | Website Development
 To: contact@marrakech-connexion.com
-Subject: Une remarque sur le site de Marrakech Connexion
+Subject: Le site de Marrakech Connexion et vos futurs clients
 
 Bonjour l'équipe Marrakech Connexion,
 
-En parcourant les agences immobilières de Marrakech, votre site a retenu mon attention. Votre positionnement sur la gestion de locations courte durée est clair et bien présenté.
+En parcourant les agences immobilières de Marrakech, votre site a retenu mon attention. J'ai remarqué que vous travaillez beaucoup sur la gestion de locations courte durée.
 
 Petite remarque en passant : le pied de page de votre site affiche encore « © 2021 ». Pour un acheteur qui découvre l'agence en ligne, ce genre de détail peut donner l'impression que le site n'est plus mis à jour.
 
-Nous créons des sites immobiliers récents et rapides sur mobile, reliés à WhatsApp, avec une prise de rendez-vous en ligne pour les visites.
+Nous refaisons des sites d'agences modernes, rapides et pensés pour le mobile, avec les biens bien mis en valeur, un formulaire qui qualifie le prospect et une réponse automatique sur WhatsApp.
 
-Est-ce un sujet sur lequel vous travaillez en ce moment, ou pas une priorité ?
+Est-ce que je peux vous préparer un petit audit gratuit de votre parcours client ?
 
 Bien cordialement,
 
@@ -10598,13 +10598,13 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#426 | Day 2 (29 Dec) | Morocco - Marrakech | Affaires Immobilieres | Website Development
+#426 | Day 2 (29 Dec) | Morocco - Marrakech | Affaires Immobilières | Website Development
 To: contact@affairesimmobilieres.com
-Subject: Affaires Immobilieres : petite remarque sur votre site
+Subject: Affaires Immobilières : petite remarque sur votre site
 
-Bonjour l'équipe Affaires Immobilieres,
+Bonjour l'équipe Affaires Immobilières,
 
-Je regardais les agences actives à Marrakech et je suis arrivé sur le site d'Affaires Immobilieres. Se spécialiser dans les riads et biens de caractère est une bonne façon de se démarquer à Marrakech.
+Je regardais les agences actives à Marrakech et je suis arrivé sur le site d'Affaires Immobilières. Se spécialiser dans les riads et biens de caractère est une bonne façon de se démarquer à Marrakech.
 
 Petite remarque en passant : le pied de page de votre site affiche encore « © 2016 ». Pour un acheteur qui découvre l'agence en ligne, ce genre de détail peut donner l'impression que le site n'est plus mis à jour.
 
@@ -10673,13 +10673,13 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#429 | Day 2 (29 Dec) | Morocco - Marrakech | Souarts - Immo | Appointment Booking Automation
+#429 | Day 2 (29 Dec) | Morocco - Marrakech | Souarts Immo | Appointment Booking Automation
 To: souarts@hotmail.com
-Subject: Souarts - Immo : des visites réservées sans appel
+Subject: Souarts Immo : des visites réservées sans appel
 
-Bonjour l'équipe Souarts - Immo,
+Bonjour l'équipe Souarts Immo,
 
-Je regardais les agences actives à Marrakech et je suis arrivé sur le site de Souarts - Immo. J'ai remarqué que vous travaillez beaucoup sur les riads et biens de caractère.
+Je regardais les agences actives à Marrakech et je suis arrivé sur le site de Souarts Immo. J'ai remarqué que vous travaillez beaucoup sur les riads et biens de caractère.
 
 Je n'ai pas trouvé sur votre site de moyen de réserver une visite directement en ligne : tout passe par un appel ou un message.
 
@@ -10898,13 +10898,13 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#438 | Day 2 (29 Dec) | UAE - Abu Dhabi | Chestertons International | AI Customer Support
+#438 | Day 2 (29 Dec) | UAE - Abu Dhabi | Chestertons MENA | AI Customer Support
 To: info@chestertons.com
-Subject: Fewer repetitive questions for Chestertons International
+Subject: Fewer repetitive questions for Chestertons MENA
 
-Hi Chestertons International team,
+Hi Chestertons MENA team,
 
-I found Chestertons International while researching the property market in Abu Dhabi. I noticed you do a lot of work in property management and leasing.
+I found Chestertons MENA while researching the property market in Abu Dhabi. I noticed you do a lot of work in property management and leasing.
 
 I noticed WhatsApp is front and centre on your website. That's the right call in this market, but it also means your agents' phones never stop.
 
@@ -11248,7 +11248,7 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#452 | Day 3 (30 Dec) | UAE - Abu Dhabi | Aster Properties | AI Customer Support
+#452 | Day 2 (29 Dec) | UAE - Abu Dhabi | Aster Properties | AI Customer Support
 To: inquiry@asterproperties.com
 Subject: Fewer repetitive questions for Aster Properties
 
@@ -11273,7 +11273,7 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#453 | Day 3 (30 Dec) | Morocco - Essaouira | BAB Menara | WhatsApp Business Automation
+#453 | Day 2 (29 Dec) | Morocco - Essaouira | BAB Menara | WhatsApp Business Automation
 To: info@babmenara.com
 Subject: Une question sur vos messages WhatsApp
 
@@ -11298,7 +11298,7 @@ Pas intéressé ? Répondez simplement « désabonnement » et nous ne vous reco
 
 ======================================================================
 
-#454 | Day 3 (30 Dec) | UAE - Abu Dhabi | Zain Middle East Properties | AI Customer Support
+#454 | Day 2 (29 Dec) | UAE - Abu Dhabi | Zain Middle East Properties | AI Customer Support
 To: info@zainme.net
 Subject: Fewer repetitive questions for Zain Middle East Properties
 
@@ -11323,7 +11323,7 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#455 | Day 3 (30 Dec) | UAE - Abu Dhabi | Hayatt Real Estate | AI Customer Support
+#455 | Day 2 (29 Dec) | UAE - Abu Dhabi | Hayatt Real Estate | AI Customer Support
 To: office@hayattgroup.ae
 Subject: An idea for the Hayatt Real Estate team
 
@@ -11600,17 +11600,17 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 #466 | Day 3 (30 Dec) | UAE - Abu Dhabi | PJN Real Estate Management | Website Development
 To: info@pjnpropertiesuae.com
-Subject: The PJN Real Estate Management website and your next clients
+Subject: A note about the PJN Real Estate Management website
 
 Hi PJN Real Estate Management team,
 
-I came across PJN Real Estate Management while looking at real estate agencies in Abu Dhabi. I noticed you do a lot of work in commercial property.
+I was going through agencies active in Abu Dhabi and found your website. Your focus on commercial property comes across clearly.
 
 A small thing I noticed: your website footer still shows "© 2012". For a buyer meeting your agency online for the first time, that can make the site look like it is no longer updated.
 
 We create up-to-date property websites that load fast on mobile, connect to WhatsApp and let clients book viewings online.
 
-Can I put together a short, free review of how your agency handles a new enquiry?
+Would a 2-minute video showing how this would look for your agency be useful?
 
 Best regards,
 
@@ -11760,7 +11760,7 @@ A small thing I noticed: your website footer still shows "© 2016". For a buyer 
 
 We build modern, fast, mobile-first agency websites, with listings presented properly, an enquiry form that qualifies the lead, and an automatic WhatsApp reply.
 
-Who would be the right person to talk to about this at your agency?
+Would you be open to a 15-minute call next week?
 
 Best regards,
 
@@ -12148,7 +12148,7 @@ Not interested? Simply reply "unsubscribe", and we won't contact you again.
 
 ======================================================================
 
-#488 | Day 3 (30 Dec) | Morocco - Marrakech | Sweetbnb | AI Customer Support
+#488 | Skipped | Morocco - Marrakech | Sweetbnb | AI Customer Support
 To: contact@sweet-bnb.ma
 Subject: Sweetbnb : répondre aux clients même la nuit
 
@@ -12348,7 +12348,7 @@ Pas intéressé ? Répondez simplement « désabonnement » et nous ne vous reco
 
 ======================================================================
 
-#496 | Day 3 (30 Dec) | Egypt - New Cairo | GPM Real Estate | WhatsApp Business Automation
+#496 | Skipped | Egypt - New Cairo | GPM Real Estate | WhatsApp Business Automation
 To: info@gpm.com
 Subject: WhatsApp and response speed at GPM Real Estate
 
@@ -12648,7 +12648,7 @@ Pas intéressé ? Répondez simplement « désabonnement » et nous ne vous reco
 
 ======================================================================
 
-#508 | Day 3 (30 Dec) | Kuwait - Kuwait City | Malath Real Estate | WhatsApp Business Automation
+#508 | Skipped | Kuwait - Kuwait City | Malath Real Estate | WhatsApp Business Automation
 To: info@malath.co
 Subject: A question about your WhatsApp enquiries
 
