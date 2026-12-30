@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>SmartFlow AI demo</title>
-<meta name="claude:search" content="Interactive sales demo of a WhatsApp-style assistant for real estate agencies. A phone chat sits beside the agency's view, where a lead card fills in as the customer writes. Play prewritten buyer, renter and seller conversations or type to a live AI, take over as an agent, and edit the agency name and listings. Terracotta page, French and English interface.">
+<meta name="claude:search" content="Interactive sales demo of a WhatsApp-style assistant for real estate agencies. A phone chat sits beside the agency's view, where a lead card fills in as the customer writes. The chat opens empty: type the first message and a live AI answers. Play prewritten buyer, renter and seller examples, take over as an agent, and edit the agency name and listings. Terracotta page, French and English interface.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
 <style>
@@ -69,8 +69,7 @@ details input,details textarea{width:100%;border:1px solid var(--line);border-ra
 <div class="wrap">
 <div class="top">
 <h1 data-t="h1">Chaque message WhatsApp devient un client qualifié</h1>
-<div class="plays" id="plays"></div>
-<p class="small" data-t="mark">Simulation, sans numéro WhatsApp réel. Ces trois conversations sont préécrites ; l'agence, les clients et les biens sont fictifs. Si vous écrivez vous-même, l'IA répond en direct.</p>
+<p class="small" data-t="mark">Écrivez le premier message, comme un client : l'IA répond en direct. Simulation sans numéro WhatsApp réel ; l'agence, les clients et les biens sont fictifs.</p>
 </div>
 <main>
 <div class="phone"><div class="screen">
@@ -87,7 +86,7 @@ details input,details textarea{width:100%;border:1px solid var(--line);border-ra
 <div class="acts"><button id="take" type="button" class="go"></button><button id="follow" type="button" data-t="follow">Simuler une relance</button></div>
 <form id="agentForm" hidden><textarea id="agent" rows="1" maxlength="1000" data-p="agent" placeholder="Répondre en tant qu'agent…" aria-label="Message de l'agent"></textarea><button class="go" data-t="send">Envoyer</button></form>
 </section>
-<section><div class="head"><h2 data-t="convs">Conversations</h2><button id="fresh" type="button" data-t="fresh">Nouvelle conversation</button></div><div id="list"></div></section>
+<section><div class="head"><h2 data-t="convs">Conversations</h2><button id="fresh" type="button" data-t="fresh">Nouvelle conversation</button></div><div id="list"></div><p class="small" style="margin:16px 0 8px" data-t="ex">Exemples préécrits, sans IA</p><div class="plays" id="plays"></div></section>
 <details id="setup"><summary data-t="setup">Adapter à l'agence que vous rencontrez</summary>
 <label for="agency" data-t="agency">Nom de l'agence</label><input id="agency" maxlength="60">
 <label for="stock" data-t="stock">Biens, un par ligne</label>
@@ -99,9 +98,9 @@ details input,details textarea{width:100%;border:1px solid var(--line);border-ra
 </div></main></div>
 <script>{
 const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const FR={buy:'Achat',rent:'Location',sell:'Vente de son bien',other:'Autre',hot:'Prospect chaud',warm:'Prospect tiède',cold:'À qualifier',name:'Nom',intent:'Projet',type:'Type de bien',area:'Quartier',budget:'Budget ou prix',bedrooms:'Chambres',timing:'Délai',visit:'Rendez-vous souhaité',phone:'Téléphone',none:'Pas encore donné',auto:'Assistant virtuel',human:'Un agent vous répond',typing:'écrit…',take:'Prendre la main',give:"Rendre la main à l'assistant",alert:'Agent alerté',agentTag:'Agent',next:'Le lendemain, sans réponse du client',newc:'Nouveau contact',hello:'Écrivez un premier message, en français, darija, arabe ou anglais.',homes:'biens utilisables',bad:'lignes ignorées, format incomplet',unav:"L'IA en direct n'est pas disponible ici. Les trois exemples fonctionnent toujours.",limit:'Limite d’utilisation atteinte. Attendez un peu, puis réessayez.',fail:"La réponse n'est pas arrivée.",month:'/mois',bed:'ch.',Vente:'Vente',Location:'Location'};
-const EN={buy:'Buying',rent:'Renting',sell:'Selling their property',other:'Other',hot:'Hot lead',warm:'Warm lead',cold:'To qualify',name:'Name',intent:'Project',type:'Property type',area:'Area',budget:'Budget or price',bedrooms:'Bedrooms',timing:'Timing',visit:'Appointment wanted',phone:'Phone',none:'Not given yet',auto:'Virtual assistant',human:'An agent is replying',typing:'typing…',take:'Take over',give:'Hand back to the assistant',alert:'Agent alerted',agentTag:'Agent',next:'Next day, no reply from the customer',newc:'New contact',hello:'Write a first message in French, Darija, Arabic or English.',homes:'usable listings',bad:'lines skipped, incomplete format',unav:'Live AI is not available here. The three examples still work.',limit:'Usage limit reached. Wait a little, then try again.',fail:'The reply did not arrive.',month:'/month',bed:'bed',Vente:'For sale',Location:'To rent',
-h1:'Every WhatsApp message becomes a qualified lead',mark:'Simulation, with no real WhatsApp number. These three conversations are prewritten; the agency, customers and listings are fictional. If you type yourself, the AI answers live.',retry:'Try again',send:'Send',view:'What the agency sees',follow:'Simulate a follow-up',convs:'Conversations',fresh:'New conversation',setup:'Adapt it to the agency you are meeting',agency:'Agency name',stock:'Listings, one per line',fmt:'Reference | Type | Vente (sale) or Location (rent) | Area | Price in DH | Bedrooms | m² | Features',priv:'Everything stays in this browser. Live messages and listings are sent to Claude to prepare the reply.',reset:'Reset the demo',cust:'Customer message…',agent:'Reply as the agent…'};
+const FR={buy:'Achat',rent:'Location',sell:'Vente de son bien',other:'Autre',hot:'Prospect chaud',warm:'Prospect tiède',cold:'À qualifier',name:'Nom',intent:'Projet',type:'Type de bien',area:'Quartier',budget:'Budget ou prix',bedrooms:'Chambres',timing:'Délai',visit:'Rendez-vous souhaité',phone:'Téléphone',none:'Pas encore donné',auto:'Assistant virtuel',human:'Un agent vous répond',typing:'écrit…',take:'Prendre la main',give:"Rendre la main à l'assistant",alert:'Agent alerté',agentTag:'Agent',next:'Le lendemain, sans réponse du client',newc:'Nouveau contact',hello:'Écrivez un premier message, en français, darija, arabe ou anglais.',homes:'biens utilisables',bad:'lignes ignorées, format incomplet',unav:"L'IA en direct n'est pas disponible ici. Les exemples préécrits fonctionnent toujours.",limit:'Limite d’utilisation atteinte. Attendez un peu, puis réessayez.',fail:"La réponse n'est pas arrivée.",month:'/mois',bed:'ch.',Vente:'Vente',Location:'Location'};
+const EN={buy:'Buying',rent:'Renting',sell:'Selling their property',other:'Other',hot:'Hot lead',warm:'Warm lead',cold:'To qualify',name:'Name',intent:'Project',type:'Property type',area:'Area',budget:'Budget or price',bedrooms:'Bedrooms',timing:'Timing',visit:'Appointment wanted',phone:'Phone',none:'Not given yet',auto:'Virtual assistant',human:'An agent is replying',typing:'typing…',take:'Take over',give:'Hand back to the assistant',alert:'Agent alerted',agentTag:'Agent',next:'Next day, no reply from the customer',newc:'New contact',hello:'Write a first message in French, Darija, Arabic or English.',homes:'usable listings',bad:'lines skipped, incomplete format',unav:'Live AI is not available here. The prewritten examples still work.',limit:'Usage limit reached. Wait a little, then try again.',fail:'The reply did not arrive.',month:'/month',bed:'bed',Vente:'For sale',Location:'To rent',
+h1:'Every WhatsApp message becomes a qualified lead',ex:'Prewritten examples, no AI',mark:'Write the first message, as a customer would: the AI answers live. Simulation with no real WhatsApp number; the agency, customers and listings are fictional.',retry:'Try again',send:'Send',view:'What the agency sees',follow:'Simulate a follow-up',convs:'Conversations',fresh:'New conversation',setup:'Adapt it to the agency you are meeting',agency:'Agency name',stock:'Listings, one per line',fmt:'Reference | Type | Vente (sale) or Location (rent) | Area | Price in DH | Bedrooms | m² | Features',priv:'Everything stays in this browser. Live messages and listings are sent to Claude to prepare the reply.',reset:'Reset the demo',cust:'Customer message…',agent:'Reply as the agent…'};
 const STOCK=`A101 | Appartement | Vente | Guéliz | 1650000 | 2 | 95 | Terrasse, ascenseur, parking
 A102 | Appartement | Vente | Hivernage | 2900000 | 3 | 140 | Résidence avec piscine, parking
 A103 | Appartement | Vente | Agdal | 1180000 | 2 | 82 | Balcon, résidence sécurisée
@@ -137,7 +136,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const t=k=>(S.lang==='en'?EN:FR)[k]??k, cur=()=>S.convs.find(c=>c.id===S.cur);
 const now=()=>new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 const add=(c,r,x,refs)=>c.msgs.push({r,x,refs:refs||[],h:now()});
-const make=(phone)=>{const c={id:++S.n,phone:phone||'+212 655 550 '+(100+S.n%900),msgs:[],lead:{},note:null,taken:false,play:null};S.convs.unshift(c);S.convs.length=Math.min(S.convs.length,12);S.cur=c.id;return c};
+const make=(phone)=>{const c={id:++S.n,phone:phone||'+212 655 550 '+(200+S.n%700),msgs:[],lead:{},note:null,taken:false,play:null};S.convs.unshift(c);S.convs.length=Math.min(S.convs.length,12);S.cur=c.id;return c};
 const homes=()=>{const ok=[];let bad=0;for(const l of S.stock.split('\n')){if(!l.trim())continue;const [ref,type,op,area,p,bed,m2,plus]=l.split('|').map(x=>x.trim());const price=+String(p||'').replace(/[^\d]/g,'');
  if(!ref||!type||!area||!price||!/^(vente|location)$/i.test(op||'')){bad++;continue}
  ok.push({ref,type,op:/^v/i.test(op)?'Vente':'Location',area,price,bed:bed||'',m2:m2||'',plus:plus||''})}return{ok,bad}};
@@ -229,8 +228,8 @@ $('retry').onclick=()=>retry();
 $('lang').onclick=()=>{S.lang=S.lang==='en'?'fr':'en';err();draw()};
 $('agency').oninput=e=>{S.agency=e.target.value;draw()};
 $('stock').oninput=e=>{S.stock=e.target.value;draw()};
-const seed=()=>{const p=PLAYS[0],c=make(p.phone);for(const s of p.steps){add(c,'c',s[0]);step(c,s)}finish(c,p)};
 const fill=()=>{$('agency').value=S.agency;$('stock').value=S.stock;$('cust').value=S.draft||''};
-$('reset').onclick=()=>{stop();S={lang:S.lang,agency:'Agence Atlas',stock:STOCK,convs:[],cur:0,n:0,draft:''};seed();fill();draw()};
-if(!S.convs.length)seed();if(!cur())S.cur=S.convs[0].id;fill();draw();
+$('reset').onclick=()=>{stop();S={lang:S.lang,agency:'Agence Atlas',stock:STOCK,convs:[],cur:0,n:0,draft:''};make();fill();draw()};
+/* Open on an empty chat so the visitor writes first; a live chat in progress is kept. */
+if(!cur()||cur().play!=null)make();fill();draw();if(innerWidth>680)$('cust').focus({preventScroll:true});
 }</script></body></html>
