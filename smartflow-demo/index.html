@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>SmartFlow AI demo</title>
-<meta name="claude:search" content="Interactive sales demo of a WhatsApp-style assistant for real estate agencies. A phone chat sits beside the agency's view, where a lead card fills in as the customer writes. The chat opens empty: type the first message and a live AI answers. Play prewritten buyer, renter and seller examples, take over as an agent, and edit the agency name and listings. Terracotta page, French and English interface.">
+<meta name="claude:search" content="Interactive sales demo of a WhatsApp-style assistant for real estate agencies. A phone chat sits beside the agency's view, where a lead card, score reasons and next action fill in as the customer writes. The chat opens empty: type the first message and a live AI answers. Play prewritten buyer, renter and seller examples, filter leads, take over as an agent, and edit the agency name and listings. Terracotta page, French and English interface.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
 <style>
@@ -43,13 +43,16 @@ form button{border-radius:22px}
 .side{display:grid;gap:14px}
 section,details{background:var(--panel);border-radius:18px;padding:18px}
 .head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.score{border-radius:20px;padding:5px 13px;font-weight:700;font-size:15px;background:var(--line)}
+.score{white-space:nowrap;flex:none;border-radius:20px;padding:5px 13px;font-weight:700;font-size:15px;background:var(--line)}
 .score.hot{background:var(--hot);color:#2a1a14}.score.warm{background:var(--deep);color:#fff}
-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px 16px;margin:16px 0}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px 16px;margin:16px 0}
 dt{font-size:14px;color:var(--soft)}dd{margin:0;font-weight:500;overflow-wrap:anywhere}dd.no{color:var(--soft);font-weight:400}
 .new{animation:f 2.5s}@keyframes f{from{background:var(--hot)}}
 .note{background:var(--hot);color:#2a1a14;border-radius:12px;padding:12px 14px;margin-bottom:14px}
-.note strong{display:block}
+.note strong,.note b{display:block}.note b{font-size:19px;line-height:1.25}.note strong{font-weight:500;font-size:14px}.note p{margin-top:8px}
+.note.calm{background:var(--chat);color:var(--ink)}#why{margin-top:10px}#why:empty{display:none}#fu{margin-bottom:14px}.ph{white-space:nowrap}
+#kpi{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}#kpi div{display:flex;flex-direction:column}#kpi dd{font-size:34px;line-height:1.1;font-weight:700}.k_wait dd{color:light-dark(#b9502f,#ffc53d)}
+#filter button{padding:8px 12px}#filter [aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 #agentForm{padding:12px 0 0}
 #list{display:grid;gap:6px;margin-top:10px}
@@ -62,13 +65,13 @@ details input,details textarea{width:100%;border:1px solid var(--line);border-ra
 #stock{height:220px;white-space:pre;overflow:auto;font-size:16px}
 #err{padding:8px 14px;font-size:14px;background:var(--hot);color:#2a1a14}
 #err button{min-height:36px;margin-inline-start:6px;color:#2a1a14;background:#fff;padding:4px 10px}
-@media(max-width:680px){main{grid-template-columns:minmax(0,1fr)}.phone{border-radius:30px;padding:7px}.screen{border-radius:24px;height:600px}}
+@media(max-width:900px){#kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:680px){#lead{grid-template-columns:repeat(2,minmax(0,1fr))}#list button{flex-wrap:wrap}#list span:first-child{white-space:normal}.ph{white-space:normal}main{grid-template-columns:minmax(0,1fr)}.phone{border-radius:30px;padding:7px}.screen{border-radius:24px;height:600px}}
 @media(prefers-reduced-motion:reduce){.new{animation:none}}
 </style></head><body>
 <claude-header><b>SmartFlow AI</b><button id="lang" type="button" lang="en">English</button></claude-header>
 <div class="wrap">
 <div class="top">
-<h1 data-t="h1">Chaque message WhatsApp devient un client qualifié</h1>
+<h1 data-t="h1">Ne perdez plus aucune opportunité commerciale sur WhatsApp</h1>
 <p class="small" data-t="mark">Écrivez le premier message, comme un client : l'IA répond en direct. Simulation sans numéro WhatsApp réel ; l'agence, les clients et les biens sont fictifs.</p>
 </div>
 <main>
@@ -81,12 +84,14 @@ details input,details textarea{width:100%;border:1px solid var(--line);border-ra
 <div class="side">
 <section>
 <div class="head"><h2 data-t="view">Ce que voit l'agence</h2><span id="score" class="score"></span></div>
+<p id="why"></p>
 <dl id="lead"></dl>
-<div id="note" class="note" hidden></div>
-<div class="acts"><button id="take" type="button" class="go"></button><button id="follow" type="button" data-t="follow">Simuler une relance</button></div>
+<div id="note" class="note" role="status"></div>
+<p id="fu"></p>
+<div class="acts"><button id="take" type="button" class="go"></button><button id="follow" type="button" data-t="follow">Simuler une relance</button><button id="done" type="button"></button></div>
 <form id="agentForm" hidden><textarea id="agent" rows="1" maxlength="1000" data-p="agent" placeholder="Répondre en tant qu'agent…" aria-label="Message de l'agent"></textarea><button class="go" data-t="send">Envoyer</button></form>
 </section>
-<section><div class="head"><h2 data-t="convs">Conversations</h2><button id="fresh" type="button" data-t="fresh">Nouvelle conversation</button></div><div id="list"></div><p class="small" style="margin:16px 0 8px" data-t="ex">Exemples préécrits, sans IA</p><div class="plays" id="plays"></div></section>
+<section><div class="head"><h2 data-t="convs">Conversations</h2><button id="fresh" type="button" data-t="fresh">Nouvelle conversation</button></div><dl id="kpi"></dl><div class="acts" id="filter"></div><div id="list"></div><p class="small" style="margin:16px 0 8px" data-t="ex">Exemples préécrits, sans IA</p><div class="plays" id="plays"></div><button id="load" type="button" data-t="load" style="margin-top:8px">Charger les quatre exemples</button></section>
 <details id="setup"><summary data-t="setup">Adapter à l'agence que vous rencontrez</summary>
 <label for="agency" data-t="agency">Nom de l'agence</label><input id="agency" maxlength="60">
 <label for="stock" data-t="stock">Biens, un par ligne</label>
@@ -98,9 +103,9 @@ details input,details textarea{width:100%;border:1px solid var(--line);border-ra
 </div></main></div>
 <script>{
 const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const FR={buy:'Achat',rent:'Location',sell:'Vente de son bien',other:'Autre',hot:'Prospect chaud',warm:'Prospect tiède',cold:'À qualifier',name:'Nom',intent:'Projet',type:'Type de bien',area:'Quartier',budget:'Budget ou prix',bedrooms:'Chambres',timing:'Délai',visit:'Rendez-vous souhaité',phone:'Téléphone',none:'Pas encore donné',auto:'Assistant virtuel',human:'Un agent vous répond',typing:'écrit…',take:'Prendre la main',give:"Rendre la main à l'assistant",alert:'Agent alerté',agentTag:'Agent',next:'Le lendemain, sans réponse du client',newc:'Nouveau contact',hello:'Écrivez un premier message, en français, darija, arabe ou anglais.',homes:'biens utilisables',bad:'lignes ignorées, format incomplet',unav:"L'IA en direct n'est pas disponible ici. Les exemples préécrits fonctionnent toujours.",limit:'Limite d’utilisation atteinte. Attendez un peu, puis réessayez.',fail:"La réponse n'est pas arrivée.",month:'/mois',bed:'ch.',Vente:'Vente',Location:'Location'};
-const EN={buy:'Buying',rent:'Renting',sell:'Selling their property',other:'Other',hot:'Hot lead',warm:'Warm lead',cold:'To qualify',name:'Name',intent:'Project',type:'Property type',area:'Area',budget:'Budget or price',bedrooms:'Bedrooms',timing:'Timing',visit:'Appointment wanted',phone:'Phone',none:'Not given yet',auto:'Virtual assistant',human:'An agent is replying',typing:'typing…',take:'Take over',give:'Hand back to the assistant',alert:'Agent alerted',agentTag:'Agent',next:'Next day, no reply from the customer',newc:'New contact',hello:'Write a first message in French, Darija, Arabic or English.',homes:'usable listings',bad:'lines skipped, incomplete format',unav:'Live AI is not available here. The prewritten examples still work.',limit:'Usage limit reached. Wait a little, then try again.',fail:'The reply did not arrive.',month:'/month',bed:'bed',Vente:'For sale',Location:'To rent',
-h1:'Every WhatsApp message becomes a qualified lead',ex:'Prewritten examples, no AI',mark:'Write the first message, as a customer would: the AI answers live. Simulation with no real WhatsApp number; the agency, customers and listings are fictional.',retry:'Try again',send:'Send',view:'What the agency sees',follow:'Simulate a follow-up',convs:'Conversations',fresh:'New conversation',setup:'Adapt it to the agency you are meeting',agency:'Agency name',stock:'Listings, one per line',fmt:'Reference | Type | Vente (sale) or Location (rent) | Area | Price in DH | Bedrooms | m² | Features',priv:'Everything stays in this browser. Live messages and listings are sent to Claude to prepare the reply.',reset:'Reset the demo',cust:'Customer message…',agent:'Reply as the agent…'};
+const FR={buy:'Achat',rent:'Location',sell:'Vente de son bien',other:'Autre',hot:'Prospect chaud',warm:'Prospect tiède',cold:'À qualifier',name:'Nom',intent:'Projet',type:'Type de bien',area:'Quartier',budget:'Budget ou prix',bedrooms:'Chambres',timing:'Délai',visit:'Rendez-vous souhaité',phone:'Téléphone',none:'À demander',auto:'Assistant virtuel',human:'Un agent vous répond',typing:'écrit…',take:'Prendre la main',give:"Rendre la main à l'assistant",alert:'Agent alerté',agentTag:'Agent',next:'Le lendemain, sans réponse du client',newc:'Nouveau contact',hello:'Écrivez un premier message, en français, darija, arabe ou anglais.',homes:'biens utilisables',bad:'lignes ignorées, format incomplet',unav:"L'IA en direct n'est pas disponible ici. Les exemples préécrits fonctionnent toujours.",limit:'Limite d’utilisation atteinte. Attendez un peu, puis réessayez.',fail:"La réponse n'est pas arrivée.",month:'/mois',size:'Superficie',s_area:'Localisation du bien',s_budget:'Prix souhaité',s_visit:'Estimation souhaitée',all:'Tous',f_buy:'Acheteurs',f_sell:'Vendeurs',f_rent:'Locataires',nobody:'Aucune conversation dans cette catégorie.',why:'Pourquoi ce score',miss:'Il manque',w_visit:'demande un rendez-vous',w_s_visit:'demande une estimation',w_budget:'a donné son budget',w_s_budget:'a donné son prix',w_timing:'a un délai précis',w_area:'quartier connu',w_s_area:'bien localisé',w_none:'pas encore assez d’informations',todo:'Prochaine action',n_start:'Attendre le premier message.',n_done:'Rien à faire : demande traitée.',n_taken:'Répondre au client.',n_sell:"Appeler {n} pour confirmer l'estimation : {v}.",n_visit:'Appeler {n} pour confirmer la visite : {v}.',n_note:'Reprendre la conversation et répondre à {n}.',n_bot:"Laisser l'assistant compléter la fiche.",n_book:"Laisser l'assistant proposer un rendez-vous.",client:'le client',fu:'Relance',fu_none:'Aucune relance prévue',fu_agent:"En attente : l'agent doit d'abord répondre",fu_plan:'Prévue le',fu_sent:'Envoyée le',fu_ok:'Réponse reçue après la relance',k_all:'Demandes reçues',k_bot:"Avec l'assistant",k_wait:'En attente d’un agent',k_done:'Traitées',done:'Marquer comme traitée',undo:'Rouvrir la demande',bed:'ch.',Vente:'Vente',Location:'Location'};
+const EN={buy:'Buying',rent:'Renting',sell:'Selling their property',other:'Other',hot:'Hot lead',warm:'Warm lead',cold:'To qualify',name:'Name',intent:'Project',type:'Property type',area:'Area',budget:'Budget or price',bedrooms:'Bedrooms',timing:'Timing',visit:'Appointment wanted',phone:'Phone',none:'To ask',auto:'Virtual assistant',human:'An agent is replying',typing:'typing…',take:'Take over',give:'Hand back to the assistant',alert:'Agent alerted',agentTag:'Agent',next:'Next day, no reply from the customer',newc:'New contact',hello:'Write a first message in French, Darija, Arabic or English.',homes:'usable listings',bad:'lines skipped, incomplete format',unav:'Live AI is not available here. The prewritten examples still work.',limit:'Usage limit reached. Wait a little, then try again.',fail:'The reply did not arrive.',month:'/month',size:'Size',s_area:'Property location',s_budget:'Asking price',s_visit:'Valuation wanted',all:'All',f_buy:'Buyers',f_sell:'Sellers',f_rent:'Renters',nobody:'No conversations in this category.',why:'Why this score',miss:'Missing',w_visit:'asks for an appointment',w_s_visit:'asks for a valuation',w_budget:'gave a budget',w_s_budget:'gave a price',w_timing:'has a clear timeframe',w_area:'area known',w_s_area:'property located',w_none:'not enough information yet',todo:'Next action',n_start:'Wait for the first message.',n_done:'Nothing to do: request handled.',n_taken:'Reply to the customer.',n_sell:'Call {n} to confirm the valuation: {v}.',n_visit:'Call {n} to confirm the visit: {v}.',n_note:'Take over the conversation and answer {n}.',n_bot:'Let the assistant complete the lead card.',n_book:'Let the assistant suggest an appointment.',client:'the customer',fu:'Follow-up',fu_none:'No follow-up planned',fu_agent:'On hold: the agent has to reply first',fu_plan:'Planned for',fu_sent:'Sent on',fu_ok:'Customer replied after the follow-up',k_all:'Requests received',k_bot:'With the assistant',k_wait:'Waiting for an agent',k_done:'Handled',done:'Mark as handled',undo:'Reopen the request',load:'Load the four examples',bed:'bed',Vente:'For sale',Location:'To rent',
+h1:'Never lose another business opportunity on WhatsApp',ex:'Prewritten examples, no AI',mark:'Write the first message, as a customer would: the AI answers live. Simulation with no real WhatsApp number; the agency, customers and listings are fictional.',retry:'Try again',send:'Send',view:'What the agency sees',follow:'Simulate a follow-up',convs:'Conversations',fresh:'New conversation',setup:'Adapt it to the agency you are meeting',agency:'Agency name',stock:'Listings, one per line',fmt:'Reference | Type | Vente (sale) or Location (rent) | Area | Price in DH | Bedrooms | m² | Features',priv:'Everything stays in this browser. Live messages and listings are sent to Claude to prepare the reply.',reset:'Reset the demo',cust:'Customer message…',agent:'Reply as the agent…'};
 const STOCK=`A101 | Appartement | Vente | Guéliz | 1650000 | 2 | 95 | Terrasse, ascenseur, parking
 A102 | Appartement | Vente | Hivernage | 2900000 | 3 | 140 | Résidence avec piscine, parking
 A103 | Appartement | Vente | Agdal | 1180000 | 2 | 82 | Balcon, résidence sécurisée
@@ -124,24 +129,45 @@ const PLAYS=[
  fu:"Salam Salma, wach mazal mhtamma b l'appartement dyal Guéliz ? Ila bghiti we9t akhor l la visite, goliha lia w nwesselha l l'agent."},
 {fr:'Vendeuse en anglais',en:'Seller in English',phone:'+212 655 550 103',steps:[
  ["Hi, I own a riad in the Medina and I'm thinking of selling. How much is it worth?","Hello! I'm {A}'s virtual assistant. An agent needs to see the riad to give you a reliable valuation, so I won't guess a price here.\n\nHow many bedrooms does it have, and roughly what size is it?",{intent:'sell',type:'Riad',area:'Médina'}],
- ["4 bedrooms, about 180 m². I'd like to sell before summer.","Thank you, I've noted that. What's your name, and when could an agent visit for the valuation?",{bedrooms:'4',timing:"Avant l'été"}],
+ ["4 bedrooms, about 180 m². I'd like to sell before summer.","Thank you, I've noted that. What's your name, and when could an agent visit for the valuation?",{size:'180 m² environ',bedrooms:'4',timing:"Avant l'été"}],
  ["Emma. Thursday afternoon works.","Thank you, Emma. I've passed on Thursday afternoon. An agent will message you here to confirm the time.",{name:'Emma',visit:'Jeudi après-midi'}]],
  note:{fr:"Emma vend un riad en Médina : 4 chambres, environ 180 m². Elle veut vendre avant l'été et propose une estimation jeudi après-midi.",en:'Emma is selling a riad in the Medina: 4 bedrooms, about 180 m². She wants to sell before summer and suggests a valuation on Thursday afternoon.'},
- fu:"Hello Emma, would you still like a valuation of your riad? If Thursday no longer works, send me another time and I'll pass it to the agent."}];
-const F=['name','intent','type','area','budget','bedrooms','timing','visit'];
+ fu:"Hello Emma, would you still like a valuation of your riad? If Thursday no longer works, send me another time and I'll pass it to the agent."},
+{fr:'Vendeur en français',en:'Seller in French',phone:'+212 655 550 104',at:['22:04','22:06','22:09','22:11'],steps:[
+ ["Bonsoir, je voudrais vendre mon appartement à Guéliz. Vous pouvez m'aider ?","Bonsoir et bienvenue ! Je suis l'assistant virtuel de {A}. Oui, nous pouvons vous accompagner.\n\nQuelle est la superficie de l'appartement, avec combien de chambres ?",{intent:'sell',type:'Appartement',area:'Guéliz'}],
+ ["110 m², 3 chambres.","C'est noté. Quel prix de vente souhaitez-vous, et dans quel délai ?",{size:'110 m²',bedrooms:'3'}],
+ ["Autour de 1 900 000 DH, dans les 3 mois.","Merci. Un agent doit voir l'appartement avant de vous donner une estimation fiable.\n\nQuel est votre nom, et quand êtes-vous disponible pour l'estimation ?",{budget:'1 900 000 DH',timing:'Dans les 3 mois'}],
+ ["Youssef. Demain après 17 h.","Merci Youssef. J'ai transmis votre disponibilité de demain après 17 h. Un agent vous écrit ici pour confirmer l'heure.",{name:'Youssef',visit:'Demain après 17 h'}]],
+ note:{fr:"Youssef vend un appartement à Guéliz : 110 m², 3 chambres. Il souhaite 1 900 000 DH et veut vendre dans les 3 mois. Disponible pour une estimation demain après 17 h.",en:'Youssef is selling an apartment in Guéliz: 110 m², 3 bedrooms. He wants 1,900,000 DH and to sell within 3 months. Available for a valuation tomorrow after 5 pm.'},
+ fu:"Bonjour Youssef, souhaitez-vous toujours faire estimer votre appartement à Guéliz ? Si un autre moment vous convient mieux, dites-le-moi et je le transmets à l'agent."}];
+const ORDER=[0,3,1,2];
+const F=['name','intent','type','area','size','budget','bedrooms','timing','visit'];
 const KEY='smartflow-demo-1'; let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
 if(!S?.convs?.length)S={lang:'fr',agency:'Agence Atlas',stock:STOCK,convs:[],cur:0,n:0,draft:''};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const t=k=>(S.lang==='en'?EN:FR)[k]??k, cur=()=>S.convs.find(c=>c.id===S.cur);
 const now=()=>new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-const add=(c,r,x,refs)=>c.msgs.push({r,x,refs:refs||[],h:now()});
+const add=(c,r,x,refs,h)=>c.msgs.push({r,x,refs:refs||[],h:h||now(),ts:Date.now()});
 const make=(phone)=>{const c={id:++S.n,phone:phone||'+212 655 550 '+(200+S.n%700),msgs:[],lead:{},note:null,taken:false,play:null};S.convs.unshift(c);S.convs.length=Math.min(S.convs.length,12);S.cur=c.id;return c};
 const homes=()=>{const ok=[];let bad=0;for(const l of S.stock.split('\n')){if(!l.trim())continue;const [ref,type,op,area,p,bed,m2,plus]=l.split('|').map(x=>x.trim());const price=+String(p||'').replace(/[^\d]/g,'');
  if(!ref||!type||!area||!price||!/^(vente|location)$/i.test(op||'')){bad++;continue}
  ok.push({ref,type,op:/^v/i.test(op)?'Vente':'Location',area,price,bed:bed||'',m2:m2||'',plus:plus||''})}return{ok,bad}};
 const money=h=>h.price.toLocaleString(S.lang==='en'?'en-US':'fr-FR')+' DH'+(h.op==='Location'?t('month'):'');
 const score=c=>{const l=c.lead,n=['intent','type','area','budget','timing'].filter(k=>l[k]).length;return l.visit&&n>=3?'hot':n>=3?'warm':'cold'};
+const lab=(c,k)=>c.lead.intent==='sell'&&['area','budget','visit'].includes(k)?t('s_'+k):t(k);
+const why=c=>{const l=c.lead,x=l.intent==='sell'?'w_s_':'w_';const yes=['visit','budget','timing','area'].filter(k=>l[k]).map(k=>t((k==='timing'?'w_':x)+k));
+ const no=['type','area',l.intent==='sell'?'size':'bedrooms','budget','timing','visit'].filter(k=>!l[k]).map(k=>lab(c,k).toLowerCase());
+ return{yes:yes.join(', ')||t('w_none'),no:no.join(', ')}};
+const waits=c=>!!c.note&&!c.done;
+const next=c=>{const l=c.lead,k=!c.msgs.length?'n_start':c.done?'n_done':c.note&&l.visit?(l.intent==='sell'?'n_sell':'n_visit'):c.note?'n_note':c.taken?'n_taken':score(c)==='cold'?'n_bot':'n_book';return t(k).replace('{n}',l.name||t('client')).replace('{v}',l.visit||'')};
+/* 20 h after the last reply: the next day, still inside WhatsApp's 24 h reply window. */
+const when=x=>new Date(x).toLocaleString(S.lang==='en'?'en-GB':'fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const relance=c=>{const m=c.msgs,z=m.at(-1),i=m.findLastIndex(x=>x.r==='d');
+ if(i>=0&&m.slice(i).some(x=>x.r==='c'))return t('fu_ok');
+ if(i>=0)return m[i].ts?t('fu_sent')+' '+when(m[i].ts):t('fu_none');
+ if(waits(c))return t('fu_agent');if(!z||c.done&&z.r!=='a'||z.r==='c'||!z.ts)return t('fu_none');
+ return t('fu_plan')+' '+when(z.ts+72e6)};
 const art=ty=>{const v=/villa/i.test(ty),r=/riad/i.test(ty);return `<svg viewBox="0 0 300 92" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="300" height="92" fill="#f3b48a"/><circle cx="242" cy="26" r="13" fill="#ffe2b0"/><path d="M0 62 60 38 118 60 190 34 300 64V92H0Z" fill="#d98662"/>${v?'<path d="M82 50h84v42H82zM150 36h62v56h-62z" fill="#fff3e6"/><path d="M192 36h20v56h-20z" fill="#e8cdb6"/><path d="M94 60h40v18H94zM162 46h20v16h-20z" fill="#0c4f41"/><path d="M20 84h58v8H20z" fill="#58b5b0"/>':r?'<path d="M78 34h144v58H78z" fill="#a83f22"/><path d="M196 34h26v58h-26z" fill="#8b3019"/><path d="M78 34v-7h12v7h12v-7h12v7h12v-7h12v7h12v-7h12v7h12v-7h12v7h12v-7h12v7z" fill="#a83f22"/><path d="M134 92V66q0-17 15-20 15 3 15 20v26z" fill="#0c4f41"/><path d="M96 66q0-9 7-10 7 1 7 10v8H96z" fill="#ffe2b0"/>':'<path d="M98 14h92v78H98z" fill="#c9603c"/><path d="M164 14h26v78h-26z" fill="#a4482a"/>'+[24,44,64].map(y=>`<path d="M108 ${y}h18v12h-18zM136 ${y}h18v12h-18z" fill="#fff3e6"/><path d="M106 ${y+12}h50v3h-50z" fill="#8b3019"/>`).join('')}<path d="M262 92V58" stroke="#5c3524" stroke-width="5"/><path d="M262 58q-20-12-26 5 14-7 26-5 12-2 26 5-6-17-26-5-3-15-15-15 10 5 15 15 5-10 15-15-12 0-15 15" fill="#0c4f41"/></svg>`};
 let busy=0,shown={};
 const draw=()=>{const c=cur(),hs=homes(),l=c.lead,s=score(c);
@@ -149,18 +175,25 @@ const draw=()=>{const c=cur(),hs=homes(),l=c.lead,s=score(c);
  document.querySelectorAll('[data-t]').forEach(e=>{e.dataset.f??=e.textContent;e.textContent=S.lang==='en'?EN[e.dataset.t]:e.dataset.f});
  document.querySelectorAll('[data-p]').forEach(e=>{e.dataset.f??=e.placeholder;e.placeholder=S.lang==='en'?EN[e.dataset.p]:e.dataset.f});
  $('lang').textContent=S.lang==='en'?'Français':'English';$('lang').lang=S.lang==='en'?'fr':'en';
- $('plays').innerHTML=PLAYS.map((p,i)=>`<button type="button" data-i="${i}">${p[S.lang]}</button>`).join('');
+ $('plays').innerHTML=ORDER.map(i=>`<button type="button" data-i="${i}">${PLAYS[i][S.lang]}</button>`).join('');
  $('agName').textContent=S.agency||'—';$('ini').textContent=(S.agency||'S').trim().charAt(0).toUpperCase();
  $('who').textContent=busy===c.id?t('typing'):t(c.taken?'human':'auto');
- $('chat').innerHTML=(c.msgs.length?'':`<div class="day">${t('hello')}</div>`)+c.msgs.map(m=>m.r==='d'?`<div class="day">${t('next')}</div>`:`<div class="m ${m.r}" dir="auto">${m.r==='a'?`<em>${t('agentTag')}</em>`:''}${esc(m.x)}<time>${esc(m.h)}</time></div>`+m.refs.map(r=>hs.ok.find(h=>h.ref===r)).filter(Boolean).map(h=>`<div class="home">${art(h.type)}<div><strong>${esc(h.type)}, ${esc(h.area)}</strong>${esc(money(h))}<br><span class="small">${esc([h.ref,h.bed&&h.bed+' '+t('bed'),h.m2&&h.m2+' m²',h.plus].filter(Boolean).join(' · '))}</span></div></div>`).join('')).join('')+(busy===c.id?`<div class="m typing">${t('typing')}</div>`:'');
+ $('chat').innerHTML=(c.msgs.length?'':`<div class="day">${t('hello')}</div>`)+c.msgs.map(m=>m.r==='d'?`<div class="day">${t('next')}</div>`:`<div class="m ${m.r}" dir="auto">${m.r==='a'?`<em>${t('agentTag')}</em>`:''}${esc(m.x).replace(/ ([?!:;])/g,'\u00a0$1')}<time>${esc(m.h)}</time></div>`+m.refs.map(r=>hs.ok.find(h=>h.ref===r)).filter(Boolean).map(h=>`<div class="home">${art(h.type)}<div><strong>${esc(h.type)}, ${esc(h.area)}</strong>${esc(money(h))}<br><span class="small">${esc([h.ref,h.bed&&h.bed+' '+t('bed'),h.m2&&h.m2+' m²',h.plus].filter(Boolean).join(' · '))}</span></div></div>`).join('')).join('')+(busy===c.id?`<div class="m typing">${t('typing')}</div>`:'');
  $('chat').scrollTop=1e6;
  $('score').textContent=t(s);$('score').className='score '+s;
  const old=shown.id===c.id?shown.l:l;
- $('lead').innerHTML=[...F.map(k=>[k,k==='intent'&&l[k]?t(l[k]):l[k],old[k]!==l[k]]),['phone',c.phone]].map(([k,v,n])=>`<div><dt>${t(k)}</dt><dd class="${v?n?'new':'':'no'}">${esc(v||t('none'))}</dd></div>`).join('');shown={id:c.id,l:{...l}};
- $('note').hidden=!c.note;$('note').innerHTML=c.note?`<strong>${t('alert')}</strong>${esc(c.note[S.lang]??c.note)}`:'';
+ $('lead').innerHTML=[...F.map(k=>[k,k==='intent'&&l[k]?t(l[k]):l[k],old[k]!==l[k]]),['phone',c.phone]].map(([k,v,n])=>`<div><dt>${lab(c,k)}</dt><dd class="${v?n?'new':'':'no'}${k==='phone'?' ph':''}">${esc(v||t('none'))}</dd></div>`).join('');shown={id:c.id,l:{...l}};
+ const w=why(c);$('why').innerHTML=c.msgs.length?`<strong>${t('why')}</strong> : ${esc(w.yes)}.${w.no?` <span class="small">${t('miss')} : ${esc(w.no)}.</span>`:''}`:'';
+ $('note').className='note'+(waits(c)?'':' calm');$('note').innerHTML=`<strong>${t('todo')}</strong><b>${esc(next(c))}</b>`+(c.note?`<p>${esc(c.note[S.lang]??c.note)}</p>`:'');
+ $('fu').innerHTML=`<strong>${t('fu')}</strong> : ${esc(relance(c))}`;
+ $('done').hidden=!c.note;$('done').textContent=t(c.done?'undo':'done');
  $('take').textContent=t(c.taken?'give':'take');$('take').className=c.taken?'':'go';$('agentForm').hidden=!c.taken;
  $('follow').disabled=!c.msgs.length||busy===c.id||c.taken||c.msgs.at(-1).r==='c';
- $('list').innerHTML=S.convs.map(x=>`<button type="button" data-id="${x.id}" aria-current="${x.id===c.id}"><span>${esc(x.lead.name||t('newc'))}${x.lead.area?', '+esc(x.lead.area):''}</span><span class="score ${score(x)}">${t(score(x))}</span></button>`).join('');
+ const real=S.convs.filter(x=>x.msgs.length),nw=real.filter(waits).length,nd=real.filter(x=>x.done).length;
+ $('kpi').innerHTML=[['k_all',real.length],['k_bot',real.length-nw-nd],['k_wait',nw],['k_done',nd]].map(([k,n])=>`<div class="${k}"><dd>${n}</dd><dt>${t(k)}</dt></div>`).join('');
+ const f=S.filter||'all',ls=S.convs.filter(x=>f==='all'||x.lead.intent===f);
+ $('filter').innerHTML=['all','buy','sell','rent'].map(k=>`<button type="button" data-f="${k}" aria-pressed="${k===f}">${t(k==='all'?k:'f_'+k)} (${k==='all'?S.convs.length:S.convs.filter(x=>x.lead.intent===k).length})</button>`).join('');
+ $('list').innerHTML=ls.map(x=>`<button type="button" data-id="${x.id}" aria-current="${x.id===c.id}"><span>${esc(x.lead.name||t('newc'))}${x.lead.intent?', '+t(x.lead.intent).toLowerCase():''}${x.lead.area?', '+esc(x.lead.area):''}</span><span class="score ${score(x)}">${t(score(x))}</span></button>`).join('')||`<p class="small">${t('nobody')}</p>`;
  $('count').textContent=`${hs.ok.length} ${t('homes')}`+(hs.bad?`, ${hs.bad} ${t('bad')}`:'');
  save()};
 const err=k=>{$('err').hidden=!k;$('errT').textContent=k?t(k):'';$('retry').hidden=k==='unav'};
@@ -168,17 +201,21 @@ const err=k=>{$('err').hidden=!k;$('errT').textContent=k?t(k):'';$('retry').hidd
 let job=0,ctl=null;
 const stop=()=>{job++;ctl?.abort();ctl=null;busy=0;err()};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const finish=(c,p)=>{c.note=p.note;c.play=PLAYS.indexOf(p)};
-const step=(c,s)=>{add(c,'b',s[1].replaceAll('{A}',S.agency),s[3]);Object.assign(c.lead,s[2])};
+const finish=(c,p)=>{c.note=p.note;c.done=false;c.play=PLAYS.indexOf(p)};
+const step=(c,s,h)=>{add(c,'b',s[1].replaceAll('{A}',S.agency),s[3],h);Object.assign(c.lead,s[2])};
 const play=async i=>{stop();const j=job,p=PLAYS[i],c=make(p.phone);if(innerWidth<=680)document.querySelector('.phone').scrollIntoView({block:'start'});
- for(const s of p.steps){draw();await wait(900);if(j!==job)return;add(c,'c',s[0]);busy=c.id;draw();await wait(1500);if(j!==job)return;busy=0;step(c,s)}
+ for(const [k,s] of p.steps.entries()){const h=p.at?.[k];draw();await wait(1200);if(j!==job)return;add(c,'c',s[0],[],h);busy=c.id;draw();await wait(1800);if(j!==job)return;busy=0;step(c,s,h)}
  finish(c,p);draw()};
+const loadAll=()=>{stop();S.convs=S.convs.filter(c=>c.msgs.length&&c.play==null);S.filter='all';
+ for(const i of [2,1,0,3]){const p=PLAYS[i],c=make(p.phone);p.steps.forEach((s,k)=>{add(c,'c',s[0],[],p.at?.[k]);step(c,s,p.at?.[k])});finish(c,p);if(i===1)c.done=true}draw()};
 const prompt=(c,follow)=>`You are the WhatsApp assistant of a real estate agency in Marrakech, Morocco. Agency name: ${JSON.stringify(S.agency)}.
 You answer enquiries, qualify buyers, renters and sellers, and pass good leads to a human agent.
 
 Rules for the reply:
 - Write in the language AND script of the customer's latest message: French, English, Arabic script, or Moroccan Darija (in Latin letters if the customer writes it so).
-- WhatsApp style: warm, under 60 words, plain text without markdown. Ask at most one question, for the most useful missing detail (budget, area, timing, name, then a visit time). Never ask again for something already given.
+- WhatsApp style: warm, under 60 words, plain text without markdown. Ask at most one question, for the most useful missing detail (see the order below). Never ask again for something already given.
+- Buyer or renter, ask in this order: area, property type, budget, bedrooms, timing, name, then a visit time.
+- Owner who wants to sell, ask in this order: property location, type, size in m2 and bedrooms, asking price, timing, name, then availability for a valuation visit. Do not judge the asking price.
 - In your first message say you are the agency's virtual assistant.
 - State property facts and prices ONLY from the listings below. If a detail is missing there, say an agent will check. Never invent a property, availability, discount, valuation, or legal, tax or loan advice.
 - If nothing fits, say so honestly and offer the closest listing if one is reasonable.
@@ -195,7 +232,7 @@ ${JSON.stringify(c.msgs.slice(-30).filter(m=>m.r!=='d').map(m=>({from:{c:'custom
 ${follow?'A day has passed without an answer from the customer. Write ONE short, friendly follow-up in their language that refers to what they wanted.':'Write the next reply to the customer.'}
 
 Reply with only this JSON object:
-{"reply":"text to send","listings":["refs to show as cards now, at most 2, only if newly relevant, else empty"],"lead":{"name":"","intent":"buy|rent|sell|other","type":"","area":"","budget":"","bedrooms":"","timing":"","visit":"appointment time the customer asked for"},"alert":""}
+{"reply":"text to send","listings":["refs to show as cards now, at most 2, only if newly relevant, else empty"],"lead":{"name":"","intent":"buy|rent|sell|other","type":"","area":"","size":"","budget":"budget, or asking price for a seller","bedrooms":"","timing":"","visit":"appointment time the customer asked for"},"alert":""}
 In lead, fill only what the customer actually said, in ${S.lang==='en'?'English':'French'}; leave the rest "".
 "alert": in ${S.lang==='en'?'English':'French'}, one or two sentences briefing the human agent, ONLY if the customer wants a person, a visit, a valuation or a negotiation, complains, or asks something the listings do not answer. Otherwise "".`;
 const ask=async(c,follow)=>{stop();const j=job;busy=c.id;draw();
@@ -204,11 +241,11 @@ const ask=async(c,follow)=>{stop();const j=job;busy=c.id;draw();
   ctl=new AbortController();const o=await sample.json(prompt(c,follow),{cache:false,signal:ctl.signal});
   if(j!==job)return;
   if(typeof o?.reply!=='string'||!o.reply.trim())throw{code:'invalid_json'};
-  if(follow)c.msgs.push({r:'d',refs:[]});
+  if(follow)c.msgs.push({r:'d',refs:[],ts:Date.now()});
   const ok=homes().ok.map(h=>h.ref);
   add(c,'b',o.reply.trim(),(Array.isArray(o.listings)?o.listings:[]).map(String).filter(r=>ok.includes(r)).slice(0,2));
   for(const k of F){const v=String(o.lead?.[k]??'').trim().slice(0,120);if(v&&(k!=='intent'||['buy','rent','sell','other'].includes(v)))c.lead[k]=v}
-  if(typeof o.alert==='string'&&o.alert.trim())c.note=o.alert.trim();
+  if(typeof o.alert==='string'&&o.alert.trim()){c.note=o.alert.trim();c.done=false}
   c.play=null;busy=0;ctl=null;draw()
  }catch(e){if(j!==job)return;busy=0;ctl=null;draw();
   err(['invalid_json','upstream_error','empty_completion','refused'].includes(e?.code)?'fail':e?.code==='rate_limited'?'limit':e?.code&&e.code!=='session_expired'?'unav':'fail');retry=()=>ask(c,follow)}};
@@ -216,14 +253,17 @@ let retry=()=>{};
 const relay=c=>{if(!c.taken&&c.msgs.at(-1)?.r==='c')ask(c)};
 const open=id=>{stop();S.cur=id;draw()};
 $('custForm').onsubmit=e=>{e.preventDefault();const x=$('cust').value.trim();if(!x)return;stop();const c=cur();add(c,'c',x);c.play=null;$('cust').value=S.draft='';draw();relay(c)};
-$('agentForm').onsubmit=e=>{e.preventDefault();const x=$('agent').value.trim();if(!x)return;const c=cur();add(c,'a',x);c.play=null;$('agent').value='';draw()};
+$('agentForm').onsubmit=e=>{e.preventDefault();const x=$('agent').value.trim();if(!x)return;const c=cur();add(c,'a',x);c.play=null;if(c.note)c.done=true;$('agent').value='';draw()};
 for(const [a,f] of [['cust','custForm'],['agent','agentForm']])$(a).onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$(f).requestSubmit()}};
 $('cust').oninput=()=>{S.draft=$('cust').value;save()};
 $('plays').onclick=e=>{const b=e.target.closest('button');if(b)play(+b.dataset.i)};
 $('list').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.dataset.id)};
-$('fresh').onclick=()=>{stop();if(cur().msgs.length)make();draw();$('cust').focus()};
+$('fresh').onclick=()=>{stop();S.filter='all';if(cur().msgs.length)make();draw();$('cust').focus()};
 $('take').onclick=()=>{stop();const c=cur();c.taken=!c.taken;draw();if(c.taken)$('agent').focus();else relay(c)};
-$('follow').onclick=()=>{const c=cur();if(c.play!=null){stop();c.msgs.push({r:'d',refs:[]});add(c,'b',PLAYS[c.play].fu);c.play=null;draw()}else ask(c,true)};
+$('follow').onclick=()=>{const c=cur();if(c.play!=null){stop();c.msgs.push({r:'d',refs:[],ts:Date.now()});add(c,'b',PLAYS[c.play].fu);c.play=null;draw()}else ask(c,true)};
+$('done').onclick=()=>{const c=cur();c.done=!c.done;draw()};
+$('load').onclick=loadAll;
+$('filter').onclick=e=>{const b=e.target.closest('button');if(b){S.filter=b.dataset.f;draw()}};
 $('retry').onclick=()=>retry();
 $('lang').onclick=()=>{S.lang=S.lang==='en'?'fr':'en';err();draw()};
 $('agency').oninput=e=>{S.agency=e.target.value;draw()};
