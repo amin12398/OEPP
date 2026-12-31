@@ -7,7 +7,8 @@ Concept « Relay » : deux modules identiques forment un S ; l'un passe le relai
 | Logo principal | `main-stacked-color` |
 | Site, devis, présentation | `horizontal-color`, sur fond sombre `horizontal-on-dark` |
 | Une seule couleur | `horizontal-white`, `horizontal-navy` |
-| Profil WhatsApp, LinkedIn | `profile-square` |
+| Profil WhatsApp (le plus visible) | `profile-whatsapp` |
+| Profil LinkedIn, autres | `profile-square` |
 | Favicon | `favicon` |
 
 **Couleurs :** Deep Navy `#0B1220` (texte, fonds), Electric Blue `#2563EB` (boutons, liens),
