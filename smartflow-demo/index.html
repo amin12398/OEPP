@@ -116,7 +116,7 @@ V301 | Villa | Vente | Route de l'Ourika | 5400000 | 4 | 450 | Piscine, jardin
 M401 | Riad | Vente | Médina | 3200000 | 5 | 210 | Patio, toit-terrasse`;
 const PLAYS=[
 {fr:'Acheteur en français',en:'Buyer in French',phone:'+212 655 550 101',steps:[
- ["Bonjour, je cherche un appartement à acheter à Guéliz, 2 chambres.","Bonjour et bienvenue ! Je suis l'assistant virtuel de {A}. J'ai un appartement de 2 chambres à Guéliz : 95 m² avec terrasse, ascenseur et parking.\n\nQuel budget avez-vous prévu ?",{intent:'buy',type:'Appartement',area:'Guéliz',bedrooms:'2'},['A101']],
+ ["Bonjour, je cherche un appartement à acheter à Guéliz, 2 chambres.","Bonjour et bienvenue chez {A} ! Je suis l'assistant virtuel. J'ai un appartement de 2 chambres à Guéliz : 95 m² avec terrasse, ascenseur et parking.\n\nQuel budget avez-vous prévu ?",{intent:'buy',type:'Appartement',area:'Guéliz',bedrooms:'2'},['A101']],
  ["Maximum 1,7 million. Il est toujours disponible ?","Il est à 1 650 000 DH, donc dans votre budget. Un agent vous confirmera sa disponibilité.\n\nQuand souhaitez-vous acheter ?",{budget:'1 700 000 DH maximum'}],
  ["D'ici deux mois. Je peux le visiter samedi matin ? Je m'appelle Karim.","Merci Karim. J'ai noté votre demande de visite pour samedi matin. Un agent vous écrit ici pour confirmer l'heure.",{name:'Karim',timing:"D'ici 2 mois",visit:'Samedi matin'}]],
  note:{fr:"Karim veut visiter A101 à Guéliz samedi matin. Budget de 1 700 000 DH, achat d'ici deux mois. À confirmer : disponibilité du bien et heure.",en:'Karim wants to visit A101 in Guéliz on Saturday morning. Budget 1,700,000 DH, buying within two months. To confirm: availability and time.'},
@@ -134,7 +134,7 @@ const PLAYS=[
  note:{fr:"Emma vend un riad en Médina : 4 chambres, environ 180 m². Elle veut vendre avant l'été et propose une estimation jeudi après-midi.",en:'Emma is selling a riad in the Medina: 4 bedrooms, about 180 m². She wants to sell before summer and suggests a valuation on Thursday afternoon.'},
  fu:"Hello Emma, would you still like a valuation of your riad? If Thursday no longer works, send me another time and I'll pass it to the agent."},
 {fr:'Vendeur en français',en:'Seller in French',phone:'+212 655 550 104',at:['22:04','22:06','22:09','22:11'],steps:[
- ["Bonsoir, je voudrais vendre mon appartement à Guéliz. Vous pouvez m'aider ?","Bonsoir et bienvenue ! Je suis l'assistant virtuel de {A}. Oui, nous pouvons vous accompagner.\n\nQuelle est la superficie de l'appartement, avec combien de chambres ?",{intent:'sell',type:'Appartement',area:'Guéliz'}],
+ ["Bonsoir, je voudrais vendre mon appartement à Guéliz. Vous pouvez m'aider ?","Bonsoir et bienvenue chez {A} ! Je suis l'assistant virtuel. Oui, nous pouvons vous accompagner.\n\nQuelle est la superficie de l'appartement, avec combien de chambres ?",{intent:'sell',type:'Appartement',area:'Guéliz'}],
  ["110 m², 3 chambres.","C'est noté. Quel prix de vente souhaitez-vous, et dans quel délai ?",{size:'110 m²',bedrooms:'3'}],
  ["Autour de 1 900 000 DH, dans les 3 mois.","Merci. Un agent doit voir l'appartement avant de vous donner une estimation fiable.\n\nQuel est votre nom, et quand êtes-vous disponible pour l'estimation ?",{budget:'1 900 000 DH',timing:'Dans les 3 mois'}],
  ["Youssef. Demain après 17 h.","Merci Youssef. J'ai transmis votre disponibilité de demain après 17 h. Un agent vous écrit ici pour confirmer l'heure.",{name:'Youssef',visit:'Demain après 17 h'}]],
